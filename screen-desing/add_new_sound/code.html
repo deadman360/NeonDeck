@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NeonDeck - Add New Sound</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom glow effects for neon styling */
+        .neon-glow:active, .neon-glow:focus {
+            box-shadow: inset 0 0 8px rgba(0, 251, 251, 0.3);
+        }
+        .neon-border-glow {
+            box-shadow: 0 0 10px rgba(0, 251, 251, 0.2);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#ffdad6",
+                        "secondary": "#d0bcff",
+                        "tertiary-fixed-dim": "#cebdff",
+                        "outline-variant": "#3a4a49",
+                        "surface-dim": "#190c2d",
+                        "on-tertiary-fixed": "#200558",
+                        "error-container": "#93000a",
+                        "inverse-primary": "#006a6a",
+                        "surface-container": "#26193a",
+                        "surface": "#190c2d",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "error": "#ffb4ab",
+                        "on-surface": "#ecdcff",
+                        "surface-bright": "#403355",
+                        "on-tertiary-fixed-variant": "#4d3a85",
+                        "outline": "#839493",
+                        "secondary-container": "#503f79",
+                        "inverse-on-surface": "#372a4c",
+                        "surface-container-lowest": "#140727",
+                        "on-secondary": "#36265e",
+                        "surface-container-low": "#211536",
+                        "surface-container-high": "#302445",
+                        "on-primary-container": "#007070",
+                        "on-secondary-container": "#c2aef0",
+                        "primary-container": "#00fbfb",
+                        "secondary-fixed": "#e9ddff",
+                        "tertiary-fixed": "#e8ddff",
+                        "on-primary-fixed": "#002020",
+                        "background": "#190c2d",
+                        "surface-container-highest": "#3c2e50",
+                        "on-surface-variant": "#b9cac9",
+                        "on-error": "#690005",
+                        "primary": "#ffffff",
+                        "surface-tint": "#00dddd",
+                        "tertiary-container": "#e8ddff",
+                        "surface-variant": "#3c2e50",
+                        "on-tertiary": "#36216d",
+                        "on-primary-fixed-variant": "#004f4f",
+                        "inverse-surface": "#ecdcff",
+                        "on-secondary-fixed": "#210f48",
+                        "on-secondary-fixed-variant": "#4d3d76",
+                        "on-primary": "#003737",
+                        "primary-fixed-dim": "#00dddd",
+                        "primary-fixed": "#00fbfb",
+                        "on-tertiary-container": "#6b58a5",
+                        "on-background": "#ecdcff",
+                        "tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-md": "1rem",
+                        "grid-gutter": "0.75rem",
+                        "stack-sm": "0.5rem",
+                        "container-padding": "1.25rem",
+                        "stack-lg": "2rem"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter", "sans-serif"],
+                        "body-sm": ["Inter", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "headline-md": ["Inter", "sans-serif"],
+                        "pad-label": ["Inter", "sans-serif"],
+                        "label-caps": ["Inter", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "pad-label": ["13px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen overflow-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Background Simulated Soundboard (Blurred/Dimmed out by overlay) -->
+<div class="fixed inset-0 p-container-padding grid grid-cols-3 md:grid-cols-4 gap-grid-gutter content-start opacity-30 pointer-events-none">
+<div class="aspect-square bg-surface-container rounded-lg border border-surface-bright"></div>
+<div class="aspect-square bg-surface-container rounded-lg border border-primary-fixed shadow-[0_0_8px_rgba(0,251,251,0.2)]"></div>
+<div class="aspect-square bg-surface-container rounded-lg border border-surface-bright"></div>
+<div class="aspect-square bg-surface-container rounded-lg border border-surface-bright"></div>
+<div class="aspect-square bg-surface-container rounded-lg border border-surface-bright"></div>
+<div class="aspect-square bg-surface-container rounded-lg border border-surface-bright"></div>
+</div>
+<!-- Modal Overlay Backdrop -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 sm:p-6">
+<!-- Modal Container -->
+<div class="w-full max-w-sm bg-surface-container border border-surface-bright rounded-xl shadow-2xl flex flex-col max-h-full overflow-y-auto">
+<!-- Header -->
+<div class="flex items-center justify-between px-6 py-4 border-b border-surface-bright">
+<h2 class="font-headline-md text-headline-md text-primary">New Sound</h2>
+<button aria-label="Close" class="text-on-surface-variant hover:text-primary-fixed transition-colors p-1">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+</div>
+<!-- Body -->
+<div class="p-6 flex flex-col gap-stack-lg">
+<!-- Image Upload Area -->
+<div class="flex flex-col items-center justify-center gap-stack-sm">
+<div class="w-24 h-24 rounded-xl bg-surface-dim border-2 border-dashed border-outline-variant hover:border-primary-fixed hover:bg-surface-container-low transition-all cursor-pointer flex flex-col items-center justify-center group">
+<span class="material-symbols-outlined text-[32px] text-on-surface-variant group-hover:text-primary-fixed transition-colors mb-1">add_photo_alternate</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant group-hover:text-primary-fixed transition-colors">THUMBNAIL</span>
+</div>
+</div>
+<!-- Sound Name Input -->
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps text-on-surface-variant" for="sound-name">SOUND NAME</label>
+<input class="w-full bg-transparent border-0 border-b-2 border-outline-variant px-0 py-2 font-body-lg text-body-lg text-on-background focus:ring-0 focus:border-primary-fixed transition-colors placeholder:text-on-surface-variant/50" id="sound-name" placeholder="e.g., Synth Stab" type="text"/>
+</div>
+<!-- Audio Upload & Trimmer -->
+<div class="flex flex-col gap-stack-md">
+<!-- Upload Button -->
+<button class="w-full py-3 px-4 bg-surface-dim border border-surface-bright rounded-lg flex items-center justify-center gap-2 hover:bg-surface-container-low hover:border-outline-variant transition-colors group">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary">upload_file</span>
+<span class="font-pad-label text-pad-label text-on-surface group-hover:text-primary">Select Audio File</span>
+</button>
+<!-- Waveform Trimmer (Visual Mockup) -->
+<div class="flex flex-col gap-2 mt-2">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-caps text-label-caps text-on-surface-variant">TRIM</span>
+<span class="font-label-caps text-label-caps text-primary-fixed">0.0s - 2.5s</span>
+</div>
+<!-- Waveform Container -->
+<div class="relative w-full h-16 bg-surface-container-lowest rounded-md overflow-hidden flex items-end justify-between px-1 py-1">
+<!-- Mock Waveform Bars -->
+<div class="w-[3px] bg-secondary-container h-[20%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[40%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[70%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[100%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[80%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[50%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[30%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[60%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[90%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[100%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[70%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[40%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[80%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[60%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[30%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[50%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[20%] rounded-sm"></div>
+<div class="w-[3px] bg-secondary-container h-[10%] rounded-sm"></div>
+<!-- Trimmer Selection Overlay -->
+<div class="absolute inset-y-0 left-[20%] right-[30%] bg-primary-fixed/10 border-y border-primary-fixed/30 cursor-grab active:cursor-grabbing">
+<!-- Left Handle -->
+<div class="absolute top-0 bottom-0 left-0 w-2 bg-primary-fixed -ml-1 rounded-full cursor-ew-resize flex items-center justify-center">
+<div class="w-[2px] h-4 bg-on-primary-fixed rounded-sm"></div>
+</div>
+<!-- Right Handle -->
+<div class="absolute top-0 bottom-0 right-0 w-2 bg-primary-fixed -mr-1 rounded-full cursor-ew-resize flex items-center justify-center">
+<div class="w-[2px] h-4 bg-on-primary-fixed rounded-sm"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer / Actions -->
+<div class="px-6 py-4 border-t border-surface-bright flex items-center justify-end gap-stack-sm bg-surface-container-low">
+<button class="px-4 py-2 rounded-lg font-pad-label text-pad-label text-on-surface-variant hover:text-on-surface hover:bg-surface-bright transition-colors">
+                    Cancel
+                </button>
+<button class="px-6 py-2 rounded-lg border border-primary-fixed font-pad-label text-pad-label text-primary-fixed bg-surface hover:bg-primary-fixed/10 neon-glow transition-all flex items-center gap-2 group">
+<span class="material-symbols-outlined text-[18px] group-hover:scale-110 transition-transform">save</span>
+                    Save
+                </button>
+</div>
+</div>
+</div>
+</body></html>
