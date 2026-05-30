@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Neondeck - Recording</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-surface-variant": "#b9cac9",
+                      "on-surface": "#ecdcff",
+                      "surface": "#190c2d",
+                      "surface-container-high": "#302445",
+                      "on-tertiary-container": "#6b58a5",
+                      "on-secondary-fixed-variant": "#4d3d76",
+                      "surface-container-low": "#211536",
+                      "secondary-container": "#503f79",
+                      "on-tertiary-fixed-variant": "#4d3a85",
+                      "on-background": "#ecdcff",
+                      "inverse-primary": "#006a6a",
+                      "primary-container": "#00fbfb",
+                      "surface-bright": "#403355",
+                      "on-tertiary": "#36216d",
+                      "on-primary": "#003737",
+                      "inverse-on-surface": "#372a4c",
+                      "secondary": "#d0bcff",
+                      "primary-fixed-dim": "#00dddd",
+                      "surface-container-highest": "#3c2e50",
+                      "on-secondary-container": "#c2aef0",
+                      "error-container": "#93000a",
+                      "tertiary": "#ffffff",
+                      "tertiary-fixed": "#e8ddff",
+                      "error": "#ffb4ab",
+                      "surface-container-lowest": "#140727",
+                      "primary-fixed": "#00fbfb",
+                      "on-secondary": "#36265e",
+                      "secondary-fixed-dim": "#d0bcff",
+                      "primary": "#ffffff",
+                      "on-secondary-fixed": "#210f48",
+                      "on-primary-fixed": "#002020",
+                      "on-primary-container": "#007070",
+                      "on-error": "#690005",
+                      "on-error-container": "#ffdad6",
+                      "tertiary-fixed-dim": "#cebdff",
+                      "surface-dim": "#190c2d",
+                      "surface-container": "#26193a",
+                      "outline": "#839493",
+                      "background": "#190c2d",
+                      "on-primary-fixed-variant": "#004f4f",
+                      "secondary-fixed": "#e9ddff",
+                      "on-tertiary-fixed": "#200558",
+                      "surface-variant": "#3c2e50",
+                      "inverse-surface": "#ecdcff",
+                      "surface-tint": "#00dddd",
+                      "outline-variant": "#3a4a49",
+                      "tertiary-container": "#e8ddff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "stack-md": "1rem",
+                      "grid-gutter": "0.75rem",
+                      "stack-sm": "0.5rem",
+                      "stack-lg": "2rem",
+                      "container-padding": "1.25rem"
+              },
+              "fontFamily": {
+                      "body-sm": ["Inter"],
+                      "label-caps": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "pad-label": ["Inter"]
+              },
+              "fontSize": {
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-md": ["20px", {"lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "headline-lg": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "pad-label": ["13px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .waveform-bar {
+            width: 4px;
+            background-color: #00fbfb;
+            border-radius: 2px;
+            margin: 0 2px;
+            animation: pulse 1.2s infinite ease-in-out alternate;
+        }
+        @keyframes pulse {
+            0% { height: 10%; opacity: 0.5; }
+            100% { height: 100%; opacity: 1; }
+        }
+        .recording-glow {
+            box-shadow: 0 0 24px rgba(255, 180, 171, 0.6);
+            border-color: #ffb4ab;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-lg">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container-padding h-16 bg-surface dark:bg-surface border-b border-outline-variant flat no shadows">
+<button class="text-primary-fixed dark:text-primary-fixed hover:text-primary-fixed transition-colors duration-200 opacity-80 scale-95 transition-all">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed">NEONDECK</h1>
+<button class="text-primary-fixed dark:text-primary-fixed hover:text-primary-fixed transition-colors duration-200">
+<span class="material-symbols-outlined">search</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-16 pb-20 flex flex-col items-center justify-center px-container-padding relative overflow-hidden">
+<!-- Timer -->
+<div class="mb-stack-lg z-10 text-center">
+<span class="font-headline-lg text-headline-lg text-error">00:01:24</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-stack-sm">Recording in progress...</p>
+</div>
+<!-- Waveform Visualizer -->
+<div class="flex items-center justify-center h-32 w-full max-w-md mb-stack-lg z-10">
+<div class="flex items-end h-full w-full justify-center space-x-1">
+<!-- Generating random animation delays for dynamic effect -->
+<script>
+                    for(let i=0; i<30; i++) {
+                        document.write(`<div class="waveform-bar" style="animation-delay: ${Math.random() * 1.5}s; height: ${Math.random() * 100}%"></div>`);
+                    }
+                </script>
+</div>
+</div>
+<!-- Active Recording Button -->
+<div class="relative z-10 mb-stack-lg">
+<button class="w-32 h-32 rounded-full bg-surface-container-highest border-[3px] flex items-center justify-center recording-glow transition-all duration-300 transform active:scale-95">
+<div class="w-12 h-12 bg-error rounded-DEFAULT"></div> <!-- Stop square icon -->
+</button>
+</div>
+<!-- Input Source Selector -->
+<div class="w-full max-w-sm bg-surface-container-low rounded-lg p-stack-md flex items-center justify-between border border-outline-variant mt-auto mb-stack-lg z-10">
+<div class="flex items-center">
+<span class="material-symbols-outlined text-on-surface-variant mr-stack-sm">mic_external_on</span>
+<span class="font-pad-label text-pad-label text-on-surface">Studio Condenser Mic</span>
+</div>
+<span class="material-symbols-outlined text-primary-fixed text-sm">settings</span>
+</div>
+<!-- Subtle Background Glow Element -->
+<div class="absolute inset-0 z-0 pointer-events-none flex items-center justify-center opacity-20">
+<div class="w-96 h-96 bg-error rounded-full blur-[100px]"></div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-container-padding pb-safe h-20 bg-surface-container dark:bg-surface-container border-t border-outline-variant docked full-width rounded-t-xl flat no shadows hidden md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150 w-16 h-16 rounded-lg" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-pad-label text-pad-label mt-1">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150 w-16 h-16 rounded-lg" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-pad-label text-pad-label mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed border-t-2 border-primary-fixed pt-1 shadow-[0_-4px_12px_rgba(0,251,251,0.15)] hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150 w-16 h-16 rounded-lg bg-surface-container-high" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">mic</span>
+<span class="font-pad-label text-pad-label mt-1">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150 w-16 h-16 rounded-lg" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-pad-label text-pad-label mt-1">Settings</span>
+</a>
+</nav>
+<!-- Desktop Sidebar mapping for logical correctness, though requested mobile -->
+<nav class="hidden md:flex flex-col fixed left-0 top-16 w-24 h-full bg-surface-container border-r border-outline-variant z-40 items-center py-stack-lg space-y-stack-lg">
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-stack-sm hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl">grid_view</span>
+<span class="font-label-caps text-label-caps">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-stack-sm hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl">explore</span>
+<span class="font-label-caps text-label-caps">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed p-stack-sm border-l-2 border-primary-fixed bg-surface-container-high w-full" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl" style="font-variation-settings: 'FILL' 1;">mic</span>
+<span class="font-label-caps text-label-caps">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-stack-sm mt-auto mb-20 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+</nav>
+</body></html>
