@@ -2,6 +2,7 @@ package dev.deadman.neondeck.ui.components
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -73,8 +74,8 @@ class NeonBottomBarTest {
         // We use autoAdvance = false to inspect the state during the hold before it collapses back on release.
         composeTestRule.mainClock.autoAdvance = false
 
-        // Start touch down on the dock
-        composeTestRule.onNodeWithContentDescription("Library").performTouchInput {
+        // Start touch down on the dock (using test tag of the entire bar so it exists after expansion too)
+        composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
             down(center)
         }
 
@@ -89,7 +90,7 @@ class NeonBottomBarTest {
         composeTestRule.onNodeWithText("Settings").assertExists()
 
         // Release touch
-        composeTestRule.onNodeWithContentDescription("Library").performTouchInput {
+        composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
             up()
         }
 
