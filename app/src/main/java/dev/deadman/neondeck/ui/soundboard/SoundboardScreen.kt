@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.deadman.neondeck.domain.model.Sound
+import dev.deadman.neondeck.ui.record.RecordScreen
 import dev.deadman.neondeck.ui.soundboard.components.SoundRow
 import dev.deadman.neondeck.ui.theme.Dimens
 import dev.deadman.neondeck.ui.theme.NeonBackground
@@ -267,7 +268,7 @@ fun SoundboardScreen(
                     )
                 }
                 1 -> TabPlaceholder("Explore tab coming soon...")
-                2 -> TabPlaceholder("Recording feature coming soon...")
+                2 -> RecordScreen()
                 3 -> TabPlaceholder("Settings coming soon...")
             }
         }
