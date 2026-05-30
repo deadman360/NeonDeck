@@ -5,14 +5,17 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertDoesNotExist
 import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.ui.theme.NeonDeckTheme
 import org.junit.Rule
 import org.junit.Test
+import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.koin.core.context.stopKoin
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], instrumentedPackages = ["androidx.loader.content"])
@@ -20,6 +23,13 @@ class SoundRowTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    @After
+    fun tearDown() {
+        stopKoin()
+    }
+
+    // --- Card Options Menu Tests ---
 
     @Test
     fun soundRow_displaysMoreOptionsAndTriggersDelete() {
@@ -55,5 +65,91 @@ class SoundRowTest {
 
         // Verify callback was triggered
         assertTrue(deleteClicked)
+    }
+
+    // --- Player Visuals Tests ---
+
+    @Test
+    fun soundRow_showsTitleAndDuration() {
+        val sound = Sound(
+            id = 1,
+            title = "Laser Blast",
+            duration = 65f,
+            fileFormat = "WAV",
+            filePath = "/path",
+            isPlaying = false
+        )
+
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                SoundRow(
+                    sound = sound,
+                    onPlayToggle = {},
+                    onDelete = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Laser Blast").assertExists()
+        composeTestRule.onNodeWithText("1:05 • wav").assertExists()
+        composeTestRule.onNodeWithContentDescription("Play").assertExists()
+    }
+
+    @Test
+    fun soundRow_clickPlayToggle_callsCallback() {
+        val sound = Sound(
+            id = 1,
+            title = "Laser Blast",
+            duration = 65f,
+            fileFormat = "WAV",
+            filePath = "/path",
+            isPlaying = false
+        )
+
+        var toggleCalled = false
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                SoundRow(
+                    sound = sound,
+                    onPlayToggle = { toggleCalled = true },
+                    onDelete = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Play").performClick()
+        assertTrue(toggleCalled)
+    }
+
+    @Test
+    fun soundRow_isPlayingTrue_showsPlayingStateWithStaticIcon() {
+        val sound = Sound(
+            id = 1,
+            title = "Laser Blast",
+            duration = 65f,
+            fileFormat = "WAV",
+            filePath = "/path",
+            isPlaying = true
+        )
+
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                SoundRow(
+                    sound = sound,
+                    onPlayToggle = {},
+                    onDelete = {}
+                )
+            }
+        }
+
+        // Icon should still be PlayArrow (static icon, no changing to Pause)
+        composeTestRule.onNodeWithContentDescription("Play").assertExists()
+
+        // When playing, it should show "Playing..." text and the playing indicator
+        composeTestRule.onNodeWithText("Playing...").assertExists()
+        composeTestRule.onNodeWithContentDescription("Playing Indicator").assertExists()
+
+        // It shouldn't show duration metadata text anymore when playing
+        composeTestRule.onNodeWithText("1:05 • wav").assertDoesNotExist()
     }
 }

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -79,6 +78,17 @@ fun SoundRow(
         NeonSurfaceContainerLow
     }
 
+    val infiniteTransition = rememberInfiniteTransition(label = "row_pulse")
+    val glowAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.1f,
+        targetValue = 0.4f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(800),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "row_pulse_alpha"
+    )
+
     val containerModifier = modifier
         .fillMaxWidth()
         .clip(RoundedCornerShape(Dimens.RadiusLg))
@@ -90,7 +100,7 @@ fun SoundRow(
                     drawRect(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                NeonPrimaryContainer.copy(alpha = 0.08f),
+                                NeonPrimaryContainer.copy(alpha = glowAlpha),
                                 Color.Transparent
                             ),
                             radius = size.maxDimension
@@ -202,8 +212,8 @@ fun SoundRow(
                 onClick = onPlayToggle
             ) {
                 Icon(
-                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "Play",
                     tint = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
