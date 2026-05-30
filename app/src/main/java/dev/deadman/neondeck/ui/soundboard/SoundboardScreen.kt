@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -37,9 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,6 +64,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.deadman.neondeck.domain.model.Sound
+import dev.deadman.neondeck.ui.components.NeonSidebar
 import dev.deadman.neondeck.ui.record.RecordScreen
 import dev.deadman.neondeck.ui.soundboard.components.SoundRow
 import dev.deadman.neondeck.ui.theme.Dimens
@@ -89,187 +88,145 @@ fun SoundboardScreen(
     var isSearching by remember { mutableStateOf(false) }
     var soundToDelete by remember { mutableStateOf<Sound?>(null) }
     var activeTab by remember { mutableIntStateOf(0) } // 0: Library, 1: Explore, 2: Record, 3: Settings
+    var isSidebarExpanded by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = {
-                    if (isSearching) {
-                        var isFocused by remember { mutableStateOf(false) }
-                        val bottomBorderColor = if (isFocused) NeonPrimaryContainer else NeonOutline
+    Row(modifier = modifier.fillMaxSize()) {
+        NeonSidebar(
+            activeTab = activeTab,
+            isExpanded = isSidebarExpanded,
+            onTabSelected = { activeTab = it }
+        )
+        Scaffold(
+            modifier = Modifier.weight(1f),
+            topBar = {
+                TopAppBar(
+                    navigationIcon = {
+                        IconButton(onClick = { isSidebarExpanded = !isSidebarExpanded }) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = "Toggle Sidebar",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    title = {
+                        if (isSearching) {
+                            var isFocused by remember { mutableStateOf(false) }
+                            val bottomBorderColor = if (isFocused) NeonPrimaryContainer else NeonOutline
 
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = 16.dp)
-                                .drawBehindBorderBottom(bottomBorderColor, 1.dp)
-                                .padding(vertical = 8.dp)
-                        ) {
-                            if (searchQuery.isEmpty()) {
-                                Text(
-                                    text = "Search sounds...",
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                    )
-                                )
-                            }
-                            BasicTextField(
-                                value = searchQuery,
-                                onValueChange = { viewModel.onSearchQueryChanged(it) },
-                                textStyle = LocalTextStyle.current.copy(
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 16.sp
-                                ),
-                                cursorBrush = SolidColor(NeonPrimaryContainer),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(
-                                    imeAction = ImeAction.Search
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onSearch = { focusManager.clearFocus() }
-                                ),
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .onFocusChanged { isFocused = it.isFocused }
+                                    .padding(end = 16.dp)
+                                    .drawBehindBorderBottom(bottomBorderColor, 1.dp)
+                                    .padding(vertical = 8.dp)
+                            ) {
+                                if (searchQuery.isEmpty()) {
+                                    Text(
+                                        text = "Search sounds...",
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                        )
+                                    )
+                                }
+                                BasicTextField(
+                                    value = searchQuery,
+                                    onValueChange = { viewModel.onSearchQueryChanged(it) },
+                                    textStyle = LocalTextStyle.current.copy(
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 16.sp
+                                    ),
+                                    cursorBrush = SolidColor(NeonPrimaryContainer),
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(
+                                        imeAction = ImeAction.Search
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onSearch = { focusManager.clearFocus() }
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .onFocusChanged { isFocused = it.isFocused }
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = "NEONDECK",
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = NeonPrimaryContainer,
+                                    letterSpacing = 0.1.sp
+                                )
                             )
                         }
-                    } else {
-                        Text(
-                            text = "NEONDECK",
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = NeonPrimaryContainer,
-                                letterSpacing = 0.1.sp
-                            )
+                    },
+                    actions = {
+                        if (isSearching) {
+                            IconButton(onClick = {
+                                isSearching = false
+                                viewModel.onSearchQueryChanged("")
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Close Search",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else {
+                            IconButton(onClick = { isSearching = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Search",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = NeonBackground,
+                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier.statusBarsPadding()
+                )
+            },
+            floatingActionButton = {
+                if (activeTab == 0) {
+                    FloatingActionButton(
+                        onClick = onAddSoundClick,
+                        containerColor = NeonPrimaryContainer,
+                        contentColor = NeonBackground,
+                        shape = RoundedCornerShape(Dimens.RadiusLg),
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Add Sound",
+                            modifier = Modifier.size(28.dp)
                         )
                     }
-                },
-                actions = {
-                    if (isSearching) {
-                        IconButton(onClick = {
-                            isSearching = false
-                            viewModel.onSearchQueryChanged("")
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Close Search",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    } else {
-                        IconButton(onClick = { isSearching = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = "Search",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = NeonBackground,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.statusBarsPadding()
-            )
-        },
-        bottomBar = {
-            NavigationBar(
-                containerColor = NeonSurfaceContainer,
-                modifier = Modifier.clip(RoundedCornerShape(topStart = Dimens.RadiusXl, topEnd = Dimens.RadiusXl))
+                }
+            }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(NeonBackground)
+                    .padding(innerPadding)
             ) {
-                NavigationBarItem(
-                    selected = activeTab == 0,
-                    onClick = { activeTab = 0 },
-                    icon = { Icon(Icons.Default.GridView, contentDescription = "Library") },
-                    label = { Text("Library", style = MaterialTheme.typography.labelSmall) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonPrimaryContainer,
-                        selectedTextColor = NeonPrimaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        indicatorColor = NeonSurfaceContainerHigh
-                    )
-                )
-                NavigationBarItem(
-                    selected = activeTab == 1,
-                    onClick = { activeTab = 1 },
-                    icon = { Icon(Icons.Default.Explore, contentDescription = "Explore") },
-                    label = { Text("Explore", style = MaterialTheme.typography.labelSmall) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonPrimaryContainer,
-                        selectedTextColor = NeonPrimaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        indicatorColor = NeonSurfaceContainerHigh
-                    )
-                )
-                NavigationBarItem(
-                    selected = activeTab == 2,
-                    onClick = { activeTab = 2 },
-                    icon = { Icon(Icons.Default.Mic, contentDescription = "Record") },
-                    label = { Text("Record", style = MaterialTheme.typography.labelSmall) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonPrimaryContainer,
-                        selectedTextColor = NeonPrimaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        indicatorColor = NeonSurfaceContainerHigh
-                    )
-                )
-                NavigationBarItem(
-                    selected = activeTab == 3,
-                    onClick = { activeTab = 3 },
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
-                    label = { Text("Settings", style = MaterialTheme.typography.labelSmall) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = NeonPrimaryContainer,
-                        selectedTextColor = NeonPrimaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        indicatorColor = NeonSurfaceContainerHigh
-                    )
-                )
-            }
-        },
-        floatingActionButton = {
-            if (activeTab == 0) {
-                FloatingActionButton(
-                    onClick = onAddSoundClick,
-                    containerColor = NeonPrimaryContainer,
-                    contentColor = NeonBackground,
-                    shape = RoundedCornerShape(Dimens.RadiusLg),
-                    modifier = Modifier.padding(bottom = 16.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = "Add Sound",
-                        modifier = Modifier.size(28.dp)
-                    )
+                when (activeTab) {
+                    0 -> {
+                        LibraryContent(
+                            state = state,
+                            onPlayToggle = { viewModel.togglePlay(it) },
+                            onDeleteClick = { soundToDelete = it }
+                        )
+                    }
+                    1 -> dev.deadman.neondeck.ui.explore.ExploreScreen()
+                    2 -> RecordScreen()
+                    3 -> dev.deadman.neondeck.ui.settings.SettingsScreen()
                 }
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(NeonBackground)
-                .padding(innerPadding)
-        ) {
-            when (activeTab) {
-                0 -> {
-                    LibraryContent(
-                        state = state,
-                        onPlayToggle = { viewModel.togglePlay(it) },
-                        onDeleteClick = { soundToDelete = it }
-                    )
-                }
-                1 -> dev.deadman.neondeck.ui.explore.ExploreScreen()
-                2 -> RecordScreen()
-                3 -> dev.deadman.neondeck.ui.settings.SettingsScreen()
             }
         }
     }
@@ -392,20 +349,7 @@ private fun LibraryContent(
     }
 }
 
-@Composable
-private fun TabPlaceholder(message: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        )
-    }
-}
+
 
 private fun Modifier.drawBehindBorderBottom(color: Color, widthDp: Dp): Modifier = this.drawBehind {
     val strokeWidth = widthDp.toPx()
