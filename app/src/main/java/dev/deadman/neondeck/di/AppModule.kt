@@ -1,7 +1,9 @@
 package dev.deadman.neondeck.di
 
+import dev.deadman.neondeck.ui.soundboard.SoundboardViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
-    // ViewModels will be registered here
+    viewModel { SoundboardViewModel(get(), get(), get()) }
 }
