@@ -1,12 +1,15 @@
 package dev.deadman.neondeck.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -24,7 +27,9 @@ class NeonBottomBarTest {
         composeTestRule.setContent {
             NeonBottomBar(
                 activeTab = 0,
-                onTabSelected = {}
+                onTabSelected = {},
+                isExpanded = false,
+                onExpandedChange = {}
             )
         }
 
@@ -45,7 +50,9 @@ class NeonBottomBarTest {
         composeTestRule.setContent {
             NeonBottomBar(
                 activeTab = 0,
-                onTabSelected = { selectedTab = it }
+                onTabSelected = { selectedTab = it },
+                isExpanded = false,
+                onExpandedChange = {}
             )
         }
 
@@ -59,11 +66,14 @@ class NeonBottomBarTest {
     }
 
     @Test
-    fun neonBottomBar_holdGesture_showsLabels() {
+    fun neonBottomBar_holdGesture_showsLabelsAndLocksOpen() {
         composeTestRule.setContent {
+            var isExpanded by remember { mutableStateOf(false) }
             NeonBottomBar(
                 activeTab = 0,
-                onTabSelected = {}
+                onTabSelected = {},
+                isExpanded = isExpanded,
+                onExpandedChange = { isExpanded = it }
             )
         }
 
@@ -92,11 +102,11 @@ class NeonBottomBarTest {
             up()
         }
 
-        // Advance clock to let it collapse back
+        // Advance clock
         composeTestRule.mainClock.advanceTimeBy(500)
         composeTestRule.waitForIdle()
 
-        // Verify that the menu has collapsed and labels are gone
-        composeTestRule.onNodeWithText("Library").assertDoesNotExist()
+        // Verify that the menu is still expanded (locked open) after releasing the long press
+        composeTestRule.onNodeWithText("Library").assertExists()
     }
 }

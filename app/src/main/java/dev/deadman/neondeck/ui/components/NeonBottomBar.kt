@@ -61,73 +61,74 @@ private data class BottomBarItem(
 fun NeonBottomBar(
     activeTab: Int,
     onTabSelected: (Int) -> Unit,
+    isExpanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var isExpanded by remember { mutableStateOf(false) }
     var containerWidth by remember { mutableIntStateOf(0) }
 
-    // Outer container animations
+    // Snappy outer container animations for a subtler, faster transition
     val height by animateDpAsState(
         targetValue = if (isExpanded) 180.dp else 64.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "BottomBarHeight"
     )
     val width by animateDpAsState(
         targetValue = if (isExpanded) 240.dp else 220.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "BottomBarWidth"
     )
     val cornerRadius by animateDpAsState(
         targetValue = if (isExpanded) 24.dp else 32.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "BottomBarCornerRadius"
     )
 
     // Items horizontal alignment offsets (collapsed = row spaced, expanded = centered)
     val xOffset0 by animateDpAsState(
         targetValue = if (isExpanded) 0.dp else (-60).dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "xOffset0"
     )
     val xOffset1 by animateDpAsState(
         targetValue = 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "xOffset1"
     )
     val xOffset2 by animateDpAsState(
         targetValue = if (isExpanded) 0.dp else 60.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "xOffset2"
     )
 
-    // Items vertical alignment offsets (collapsed = centered, expanded = column spaced with staggered spring rise effect)
+    // Items vertical alignment offsets (collapsed = centered, expanded = column spaced with staggered snappy spring rise effect)
     val yOffset0 by animateDpAsState(
         targetValue = if (isExpanded) (-48).dp else 0.dp,
-        animationSpec = spring(stiffness = 250f, dampingRatio = 0.6f),
+        animationSpec = spring(stiffness = 700f, dampingRatio = 0.8f),
         label = "yOffset0"
     )
     val yOffset1 by animateDpAsState(
         targetValue = if (isExpanded) 0.dp else 0.dp,
-        animationSpec = spring(stiffness = 180f, dampingRatio = 0.6f),
+        animationSpec = spring(stiffness = 550f, dampingRatio = 0.8f),
         label = "yOffset1"
     )
     val yOffset2 by animateDpAsState(
         targetValue = if (isExpanded) 48.dp else 0.dp,
-        animationSpec = spring(stiffness = 110f, dampingRatio = 0.6f),
+        animationSpec = spring(stiffness = 400f, dampingRatio = 0.8f),
         label = "yOffset2"
     )
 
     // Width animation of each individual item to reveal the label
     val itemWidth by animateDpAsState(
         targetValue = if (isExpanded) 140.dp else 24.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        animationSpec = spring(stiffness = 650f, dampingRatio = 0.8f),
         label = "itemWidth"
     )
 
-    // Fade-in animation for labels
+    // Fast fade-in animation for labels
     val labelAlpha by animateFloatAsState(
         targetValue = if (isExpanded) 1f else 0f,
-        animationSpec = tween(durationMillis = if (isExpanded) 250 else 80),
+        animationSpec = tween(durationMillis = if (isExpanded) 120 else 50),
         label = "labelAlpha"
     )
 
@@ -148,15 +149,15 @@ fun NeonBottomBar(
             .onGloballyPositioned { coordinates ->
                 containerWidth = coordinates.size.width
             }
-            .pointerInput(activeTab) {
+            .pointerInput(activeTab, isExpanded) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     val upOrCancel = withTimeoutOrNull(400) {
                         waitForUpOrCancellation()
                     }
                     if (upOrCancel == null) {
-                        // Long press gesture: expand the menu
-                        isExpanded = true
+                        // Long press gesture: expand the menu and keep it open
+                        onExpandedChange(true)
                         var currentTab = activeTab
 
                         // Continuously track dragging movements to select items (Apple liquid-glass slide select)
@@ -182,14 +183,26 @@ fun NeonBottomBar(
                                 change.consume()
                             }
                         }
-                        isExpanded = false
                     } else {
-                        // Immediate tap gesture: switch active tab based on horizontal position
-                        val tapX = upOrCancel.position.x
-                        if (containerWidth > 0) {
-                            val itemWidthPx = containerWidth / 3f
-                            val tappedIndex = (tapX / itemWidthPx).toInt().coerceIn(0, 2)
-                            onTabSelected(tappedIndex)
+                        // Immediate tap gesture
+                        if (isExpanded) {
+                            // If already expanded, tapping on an option selects it and collapses the menu
+                            val tapY = upOrCancel.position.y
+                            val heightPx = size.height
+                            if (heightPx > 0) {
+                                val segment = heightPx / 3f
+                                val tappedIndex = (tapY / segment).toInt().coerceIn(0, 2)
+                                onTabSelected(tappedIndex)
+                                onExpandedChange(false)
+                            }
+                        } else {
+                            // If collapsed, immediate tab switch based on horizontal position
+                            val tapX = upOrCancel.position.x
+                            if (containerWidth > 0) {
+                                val itemWidthPx = containerWidth / 3f
+                                val tappedIndex = (tapX / itemWidthPx).toInt().coerceIn(0, 2)
+                                onTabSelected(tappedIndex)
+                            }
                         }
                     }
                 }

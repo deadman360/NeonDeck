@@ -3,6 +3,7 @@ package dev.deadman.neondeck.ui.soundboard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -88,6 +89,7 @@ fun SoundboardScreen(
     var isSearching by remember { mutableStateOf(false) }
     var soundToDelete by remember { mutableStateOf<Sound?>(null) }
     var activeTab by remember { mutableIntStateOf(0) } // 0: Library, 1: Record, 2: Settings
+    var isBottomBarExpanded by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
 
@@ -215,9 +217,24 @@ fun SoundboardScreen(
             }
         }
 
+        if (isBottomBarExpanded) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        isBottomBarExpanded = false
+                    }
+            )
+        }
+
         NeonBottomBar(
             activeTab = activeTab,
             onTabSelected = { activeTab = it },
+            isExpanded = isBottomBarExpanded,
+            onExpandedChange = { isBottomBarExpanded = it },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 16.dp)
