@@ -2,7 +2,9 @@ package dev.deadman.neondeck.ui.components
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,13 +13,11 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,13 +37,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.deadman.neondeck.ui.theme.NeonOutlineVariant
 import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
 import dev.deadman.neondeck.ui.theme.NeonSurfaceContainer
@@ -65,20 +66,69 @@ fun NeonBottomBar(
     var isExpanded by remember { mutableStateOf(false) }
     var containerWidth by remember { mutableIntStateOf(0) }
 
+    // Outer container animations
     val height by animateDpAsState(
-        targetValue = if (isExpanded) 220.dp else 64.dp,
+        targetValue = if (isExpanded) 180.dp else 64.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "BottomBarHeight"
     )
     val width by animateDpAsState(
-        targetValue = if (isExpanded) 280.dp else 220.dp,
+        targetValue = if (isExpanded) 240.dp else 220.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "BottomBarWidth"
     )
     val cornerRadius by animateDpAsState(
-        targetValue = if (isExpanded) 20.dp else 32.dp,
+        targetValue = if (isExpanded) 24.dp else 32.dp,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "BottomBarCornerRadius"
+    )
+
+    // Items horizontal alignment offsets (collapsed = row spaced, expanded = centered)
+    val xOffset0 by animateDpAsState(
+        targetValue = if (isExpanded) 0.dp else (-60).dp,
+        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "xOffset0"
+    )
+    val xOffset1 by animateDpAsState(
+        targetValue = 0.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "xOffset1"
+    )
+    val xOffset2 by animateDpAsState(
+        targetValue = if (isExpanded) 0.dp else 60.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "xOffset2"
+    )
+
+    // Items vertical alignment offsets (collapsed = centered, expanded = column spaced with staggered spring rise effect)
+    val yOffset0 by animateDpAsState(
+        targetValue = if (isExpanded) (-48).dp else 0.dp,
+        animationSpec = spring(stiffness = 250f, dampingRatio = 0.6f),
+        label = "yOffset0"
+    )
+    val yOffset1 by animateDpAsState(
+        targetValue = if (isExpanded) 0.dp else 0.dp,
+        animationSpec = spring(stiffness = 180f, dampingRatio = 0.6f),
+        label = "yOffset1"
+    )
+    val yOffset2 by animateDpAsState(
+        targetValue = if (isExpanded) 48.dp else 0.dp,
+        animationSpec = spring(stiffness = 110f, dampingRatio = 0.6f),
+        label = "yOffset2"
+    )
+
+    // Width animation of each individual item to reveal the label
+    val itemWidth by animateDpAsState(
+        targetValue = if (isExpanded) 140.dp else 24.dp,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "itemWidth"
+    )
+
+    // Fade-in animation for labels
+    val labelAlpha by animateFloatAsState(
+        targetValue = if (isExpanded) 1f else 0f,
+        animationSpec = tween(durationMillis = if (isExpanded) 250 else 80),
+        label = "labelAlpha"
     )
 
     val items = listOf(
@@ -98,21 +148,47 @@ fun NeonBottomBar(
             .onGloballyPositioned { coordinates ->
                 containerWidth = coordinates.size.width
             }
-            .pointerInput(Unit) {
+            .pointerInput(activeTab) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     val upOrCancel = withTimeoutOrNull(400) {
                         waitForUpOrCancellation()
                     }
                     if (upOrCancel == null) {
+                        // Long press gesture: expand the menu
                         isExpanded = true
-                        waitForUpOrCancellation()
+                        var currentTab = activeTab
+
+                        // Continuously track dragging movements to select items (Apple liquid-glass slide select)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val anyPressed = event.changes.any { it.pressed }
+                            if (!anyPressed) {
+                                break
+                            }
+                            val change = event.changes.firstOrNull()
+                            if (change != null) {
+                                val currentY = change.position.y
+                                val heightPx = size.height
+                                if (heightPx > 0) {
+                                    // Divide container height into 3 vertical selection segments
+                                    val segment = heightPx / 3f
+                                    val index = (currentY / segment).toInt().coerceIn(0, 2)
+                                    if (index != currentTab) {
+                                        currentTab = index
+                                        onTabSelected(index)
+                                    }
+                                }
+                                change.consume()
+                            }
+                        }
                         isExpanded = false
                     } else {
+                        // Immediate tap gesture: switch active tab based on horizontal position
                         val tapX = upOrCancel.position.x
                         if (containerWidth > 0) {
-                            val itemWidth = containerWidth / 3f
-                            val tappedIndex = (tapX / itemWidth).toInt().coerceIn(0, 2)
+                            val itemWidthPx = containerWidth / 3f
+                            val tappedIndex = (tapX / itemWidthPx).toInt().coerceIn(0, 2)
                             onTabSelected(tappedIndex)
                         }
                     }
@@ -120,68 +196,51 @@ fun NeonBottomBar(
             },
         contentAlignment = Alignment.Center
     ) {
-        if (!isExpanded) {
-            Row(
-                modifier = Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+        items.forEach { item ->
+            val index = item.index
+            val isSelected = activeTab == index
+            val tint = if (isSelected) NeonPrimaryContainer else NeonOnSurfaceVariant
+
+            val xOffset = when (index) {
+                0 -> xOffset0
+                1 -> xOffset1
+                else -> xOffset2
+            }
+            val yOffset = when (index) {
+                0 -> yOffset0
+                1 -> yOffset1
+                else -> yOffset2
+            }
+
+            Box(
+                modifier = Modifier
+                    .offset(x = xOffset, y = yOffset)
+                    .width(itemWidth)
+                    .clipToBounds(),
+                contentAlignment = Alignment.Center
             ) {
-                items.forEach { item ->
-                    val isSelected = activeTab == item.index
-                    val tint = if (isSelected) NeonPrimaryContainer else NeonOnSurfaceVariant
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = item.label,
                         tint = tint,
                         modifier = Modifier.size(24.dp)
                     )
-                }
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(vertical = 16.dp, horizontal = 24.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "NEONDECK NAVIGATION",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = NeonOnSurfaceVariant,
-                        letterSpacing = 1.5.sp
-                    )
-                )
-
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items.forEach { item ->
-                        val isSelected = activeTab == item.index
-                        val tint = if (isSelected) NeonPrimaryContainer else NeonOnSurfaceVariant
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = item.icon,
-                                contentDescription = "${item.label} Icon",
-                                tint = tint,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = tint
-                                )
-                            )
-                        }
+                    if (isExpanded) {
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = tint
+                            ),
+                            modifier = Modifier.graphicsLayer(alpha = labelAlpha),
+                            maxLines = 1
+                        )
                     }
                 }
             }

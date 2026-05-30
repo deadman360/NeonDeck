@@ -34,7 +34,6 @@ class NeonBottomBarTest {
         composeTestRule.onNodeWithContentDescription("Settings").assertExists()
 
         // Labels should not exist in tree when collapsed
-        composeTestRule.onNodeWithText("NEONDECK NAVIGATION").assertDoesNotExist()
         composeTestRule.onNodeWithText("Library").assertDoesNotExist()
         composeTestRule.onNodeWithText("Record").assertDoesNotExist()
         composeTestRule.onNodeWithText("Settings").assertDoesNotExist()
@@ -69,7 +68,7 @@ class NeonBottomBarTest {
         }
 
         // Initially labels don't exist
-        composeTestRule.onNodeWithText("NEONDECK NAVIGATION").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Library").assertDoesNotExist()
 
         // We use autoAdvance = false to inspect the state during the hold before it collapses back on release.
         composeTestRule.mainClock.autoAdvance = false
@@ -84,7 +83,6 @@ class NeonBottomBarTest {
         composeTestRule.waitForIdle()
 
         // Verify that the menu transforms and shows the vertical content
-        composeTestRule.onNodeWithText("NEONDECK NAVIGATION").assertExists()
         composeTestRule.onNodeWithText("Library").assertExists()
         composeTestRule.onNodeWithText("Record").assertExists()
         composeTestRule.onNodeWithText("Settings").assertExists()
@@ -99,6 +97,6 @@ class NeonBottomBarTest {
         composeTestRule.waitForIdle()
 
         // Verify that the menu has collapsed and labels are gone
-        composeTestRule.onNodeWithText("NEONDECK NAVIGATION").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Library").assertDoesNotExist()
     }
 }
