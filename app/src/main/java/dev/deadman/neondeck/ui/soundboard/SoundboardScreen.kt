@@ -92,7 +92,7 @@ fun SoundboardScreen(
 
     val focusManager = LocalFocusManager.current
 
-    Row(modifier = modifier.fillMaxSize()) {
+    Row(modifier = modifier.fillMaxSize().background(NeonBackground)) {
         NeonSidebar(
             activeTab = activeTab,
             isExpanded = isSidebarExpanded,
@@ -100,6 +100,7 @@ fun SoundboardScreen(
         )
         Scaffold(
             modifier = Modifier.weight(1f),
+            containerColor = NeonBackground,
             topBar = {
                 TopAppBar(
                     navigationIcon = {

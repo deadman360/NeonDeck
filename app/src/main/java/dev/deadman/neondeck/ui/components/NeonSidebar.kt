@@ -69,7 +69,6 @@ fun NeonSidebar(
     Box(
         modifier = modifier
             .fillMaxHeight()
-            .width(sidebarWidth + 12.dp)
             .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -80,7 +79,7 @@ fun NeonSidebar(
                 .clip(RoundedCornerShape(20.dp))
                 .background(NeonSurfaceContainer)
                 .border(BorderStroke(1.dp, NeonOutlineVariant), RoundedCornerShape(20.dp))
-                .padding(vertical = Dimens.StackSm),
+                .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -121,7 +120,7 @@ fun NeonSidebar(
                                 )
                             }
                         }
-                        .padding(horizontal = if (isExpanded) 16.dp else 18.dp),
+                        .padding(horizontal = if (isExpanded) 16.dp else 0.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = if (isExpanded) Arrangement.Start else Arrangement.Center
                 ) {
