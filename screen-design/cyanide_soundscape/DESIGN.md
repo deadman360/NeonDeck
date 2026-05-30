@@ -100,7 +100,7 @@ spacing:
 
 ## Brand & Style
 
-This design system is built on a "Neon-Noir Minimalism" aesthetic. It targets creators, streamers, and enthusiasts who require a high-performance, distraction-free interface that feels technologically advanced yet effortless to navigate. 
+This design system is built on a "Neon-Noir Minimalism" aesthetic. It targets creators, streamers, and enthusiasts who require a high-performance, distraction-free interface that feels technologically advanced yet effortless to navigate.
 
 The emotional response is one of **focused energy**. By stripping away heavy gradients and skueomorphic shadows in favor of flat surfaces and precision-engineered light, the UI recedes to allow the user's content (the sounds) to take center stage. The style leverages high-contrast visuals where light is treated as a functional signal rather than just decoration.
 
@@ -111,7 +111,7 @@ The emotional response is one of **focused energy**. By stripping away heavy gra
 
 ## Colors
 
-The palette is anchored by the core background color, **#0D0221**, a "void purple" that provides the maximum possible contrast for the accent colors. 
+The palette is anchored by the core background color, **#0D0221**, a "void purple" that provides the maximum possible contrast for the accent colors.
 
 - **Primary (Electric Cyan):** Used for active states, primary buttons, and thin borders. It represents "active sound" or "engaged state."
 - **Surface Levels:** Use `#190540` for secondary containers (like the soundboard grid background) and `#240B5B` for interactive elements in their resting state (like inactive sound pads).
@@ -119,7 +119,7 @@ The palette is anchored by the core background color, **#0D0221**, a "void purpl
 
 ## Typography
 
-**Inter** is the sole typeface for the design system to ensure a systematic, utilitarian appearance. 
+**Inter** is the sole typeface for the design system to ensure a systematic, utilitarian appearance.
 
 - **Headlines:** Use Bold weights with slight negative letter-spacing to feel "tight" and modern.
 - **Labels:** Small, uppercase labels are used for category headers or technical metadata (e.g., "BPM", "DURATION").
@@ -144,7 +144,7 @@ This design system avoids traditional drop shadows. Depth is communicated throug
 
 ## Shapes
 
-The shape language is "Soft-Technical." Elements are not sharp (which feels aggressive) nor fully rounded (which feels too playful). 
+The shape language is "Soft-Technical." Elements are not sharp (which feels aggressive) nor fully rounded (which feels too playful).
 
 - **Sound Pads:** Use `rounded-sm` (4px) to maintain a crisp, grid-like feel while remaining comfortable for the eye.
 - **Action Buttons:** Primary floating action buttons (FABs) use `rounded-lg` (8px) to distinguish them from the sound pads.

@@ -2,11 +2,18 @@ package dev.deadman.neondeck.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val NeonBackground = Color(0xFF0D0221)
-val NeonSurface = Color(0xFF190540)
-val NeonSurfaceVariant = Color(0xFF240B5B)
-val NeonPrimary = Color(0xFF00FFFF)
-val NeonOnPrimary = Color(0xFF0D0221)
-val NeonTextPrimary = Color(0xFFFFFFFF)
-val NeonTextSecondary = Color(0xFFB9CAC9)
-val NeonError = Color(0xFFFFB4AB)
+val Purple80 = Color(0xFFD0BCFF)
+val PurpleGrey80 = Color(0xFFCCC2DC)
+val Pink80 = Color(0xFFEFB8C8)
+
+val Purple40 = Color(0xFF6650a4)
+val PurpleGrey40 = Color(0xFF625b71)
+val Pink40 = Color(0xFF7D5260)
+
+val Cyan = Color(0xff00ffff)
+
+val DarkPurple = Color(0xff190540)
+
+val DarkerPurple = Color(0xff0d0221)
+
+val LightPurple = Color(0xff240b5b)
