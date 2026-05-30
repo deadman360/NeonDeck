@@ -62,6 +62,14 @@ import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
 import dev.deadman.neondeck.ui.theme.NeonSurfaceContainer
 import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerLow
 import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerHighest
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import java.io.File
 import java.util.Locale
 
@@ -73,6 +81,7 @@ fun AddSoundDialog(
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
+    var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
 
     val audioPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
@@ -132,44 +141,12 @@ fun AddSoundDialog(
                         .fillMaxWidth()
                         .padding(Dimens.ContainerPadding)
                 ) {
-                    // Dashed Thumbnail Box
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .size(96.dp)
-                            .clip(RoundedCornerShape(Dimens.RadiusXl))
-                            .background(NeonSurfaceContainerLow)
-                            .drawDashedBorder(NeonOutlineVariant, 2.dp, 8.dp)
-                            .clickable {
-                                Toast
-                                    .makeText(
-                                        context,
-                                        "Custom image selector is coming in a future update!",
-                                        Toast.LENGTH_SHORT
-                                    )
-                                    .show()
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AddPhotoAlternate,
-                                contentDescription = "Add Thumbnail",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(32.dp)
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "THUMBNAIL",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    letterSpacing = 1.sp
-                                )
-                            )
-                        }
-                    }
+                    // Image Selector
+                    ImageSelector(
+                        selectedImageUri = selectedImageUri,
+                        onImageSelected = { selectedImageUri = it },
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
 
                     Spacer(modifier = Modifier.height(Dimens.StackLg))
 
@@ -441,4 +418,115 @@ private fun Modifier.drawDashedBorder(color: Color, strokeWidth: Dp, dashWidth: 
         ),
         cornerRadius = CornerRadius(12.dp.toPx(), 12.dp.toPx())
     )
+}
+
+@Composable
+fun ImageSelector(
+    selectedImageUri: Uri?,
+    onImageSelected: (Uri?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val singlePhotoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri -> onImageSelected(uri) }
+    )
+
+    val imageBitmap = remember(selectedImageUri) {
+        if (selectedImageUri != null) {
+            try {
+                context.contentResolver.openInputStream(selectedImageUri)?.use { inputStream ->
+                    BitmapFactory.decodeStream(inputStream)?.asImageBitmap()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+        } else {
+            null
+        }
+    }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Preview Area (Square)
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .clip(RoundedCornerShape(Dimens.RadiusXl))
+                .background(NeonSurfaceContainerLow)
+                .run {
+                    if (imageBitmap == null) {
+                        this.drawDashedBorder(NeonOutlineVariant, 2.dp, 8.dp)
+                    } else {
+                        this.border(
+                            BorderStroke(1.dp, NeonOutlineVariant),
+                            RoundedCornerShape(Dimens.RadiusXl)
+                        )
+                    }
+                }
+                .clickable {
+                    singlePhotoPickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            if (imageBitmap != null) {
+                Image(
+                    bitmap = imageBitmap,
+                    contentDescription = "Selected image preview",
+                    modifier = Modifier.size(96.dp),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AddPhotoAlternate,
+                        contentDescription = "Add Thumbnail",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "THUMBNAIL",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            letterSpacing = 1.sp
+                        )
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(Dimens.StackSm))
+
+        // "SELECT IMAGE" Button
+        Button(
+            onClick = {
+                singlePhotoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = NeonSurfaceContainerLow,
+                contentColor = NeonPrimaryContainer
+            ),
+            border = BorderStroke(1.dp, NeonOutlineVariant),
+            shape = RoundedCornerShape(Dimens.RadiusDefault),
+            modifier = Modifier.height(36.dp)
+        ) {
+            Text(
+                text = "SELECT IMAGE",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+            )
+        }
+    }
 }
