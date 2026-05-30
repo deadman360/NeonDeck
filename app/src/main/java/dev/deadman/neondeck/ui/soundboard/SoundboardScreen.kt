@@ -224,7 +224,7 @@ fun SoundboardScreen(
                             onDeleteClick = { soundToDelete = it }
                         )
                     }
-                    1 -> dev.deadman.neondeck.ui.explore.ExploreScreen()
+                    1 -> Box(modifier = Modifier.fillMaxSize())
                     2 -> RecordScreen()
                     3 -> dev.deadman.neondeck.ui.settings.SettingsScreen()
                 }
