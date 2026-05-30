@@ -1,5 +1,8 @@
 package dev.deadman.neondeck.ui.record
 
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
@@ -31,12 +34,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import dev.deadman.neondeck.ui.theme.*
-import kotlinx.coroutines.delay
 
 enum class RecordingState {
     IDLE,
@@ -46,23 +50,55 @@ enum class RecordingState {
 
 @Composable
 fun RecordScreen(
+    viewModel: RecordViewModel,
     modifier: Modifier = Modifier
 ) {
-    var recordingState by remember { mutableStateOf(RecordingState.IDLE) }
-    var soundName by remember { mutableStateOf("") }
-    var seconds by remember { mutableIntStateOf(0) }
+    val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
 
-    // Timer effect
-    LaunchedEffect(recordingState) {
-        if (recordingState == RecordingState.RECORDING) {
-            seconds = 0
-            while (true) {
-                delay(1000L)
-                seconds++
-            }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        viewModel.setPermissionState(isGranted)
+        if (isGranted) {
+            viewModel.startRecording()
         }
     }
 
+    RecordScreenContent(
+        state = state,
+        onRecordClick = {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+            viewModel.setPermissionState(hasPermission)
+
+            if (hasPermission) {
+                when (state.recordingState) {
+                    RecordingState.IDLE, RecordingState.FINISHED -> viewModel.startRecording()
+                    RecordingState.RECORDING -> viewModel.stopRecording()
+                }
+            } else {
+                permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+            }
+        },
+        onSoundNameChange = { viewModel.updateSoundName(it) },
+        onDiscardClick = { viewModel.discardRecording() },
+        onSaveClick = { viewModel.saveRecording() },
+        modifier = modifier
+    )
+}
+
+@Composable
+fun RecordScreenContent(
+    state: RecordUiState,
+    onRecordClick: () -> Unit,
+    onSoundNameChange: (String) -> Unit,
+    onDiscardClick: () -> Unit,
+    onSaveClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val formatTime = remember {
         { totalSeconds: Int ->
             val h = totalSeconds / 3600
@@ -85,12 +121,12 @@ fun RecordScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(bottom = Dimens.StackLg)
         ) {
-            val statusText = when (recordingState) {
+            val statusText = when (state.recordingState) {
                 RecordingState.IDLE -> "READY"
                 RecordingState.RECORDING -> "RECORDING"
                 RecordingState.FINISHED -> "FINISHED"
             }
-            val statusColor = when (recordingState) {
+            val statusColor = when (state.recordingState) {
                 RecordingState.RECORDING -> Color(0xFFFF3B30) // Red
                 else -> NeonOnSurfaceVariant
             }
@@ -106,13 +142,13 @@ fun RecordScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            val timerColor = when (recordingState) {
+            val timerColor = when (state.recordingState) {
                 RecordingState.RECORDING -> NeonPrimaryFixed // Cyan
                 else -> NeonSurfaceContainerHighest
             }
 
             Text(
-                text = formatTime(seconds),
+                text = formatTime(state.durationSeconds),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Bold,
@@ -130,7 +166,7 @@ fun RecordScreen(
         ) {
             // Button Pulse / Glow Transition
             val pulseTransition = rememberInfiniteTransition(label = "pulse")
-            val scale by if (recordingState == RecordingState.RECORDING) {
+            val scale by if (state.recordingState == RecordingState.RECORDING) {
                 pulseTransition.animateFloat(
                     initialValue = 1.0f,
                     targetValue = 1.08f,
@@ -144,7 +180,7 @@ fun RecordScreen(
                 remember { mutableStateOf(1.0f) }
             }
 
-            val glowColor = when (recordingState) {
+            val glowColor = when (state.recordingState) {
                 RecordingState.RECORDING -> Color(0xFFFF3B30) // Red glow
                 else -> NeonPrimaryFixed // Cyan glow
             }
@@ -155,7 +191,7 @@ fun RecordScreen(
                     .size(128.dp)
                     .drawBehind {
                         val strokeRadius = size.minDimension / 2
-                        if (recordingState == RecordingState.RECORDING) {
+                        if (state.recordingState == RecordingState.RECORDING) {
                             drawCircle(
                                 color = glowColor.copy(alpha = 0.15f),
                                 radius = strokeRadius + 20.dp.toPx()
@@ -183,24 +219,18 @@ fun RecordScreen(
                     .border(
                         BorderStroke(
                             1.dp,
-                            if (recordingState == RecordingState.RECORDING) Color(0xFFFF3B30) else NeonPrimaryFixed
+                            if (state.recordingState == RecordingState.RECORDING) Color(0xFFFF3B30) else NeonPrimaryFixed
                         ),
                         CircleShape
                     )
-                    .clickable {
-                        recordingState = when (recordingState) {
-                            RecordingState.IDLE -> RecordingState.RECORDING
-                            RecordingState.RECORDING -> RecordingState.FINISHED
-                            RecordingState.FINISHED -> RecordingState.RECORDING
-                        }
-                    }
+                    .clickable { onRecordClick() }
             ) {
-                val icon = if (recordingState == RecordingState.RECORDING) {
+                val icon = if (state.recordingState == RecordingState.RECORDING) {
                     Icons.Default.Stop
                 } else {
                     Icons.Default.Mic
                 }
-                val iconTint = if (recordingState == RecordingState.RECORDING) {
+                val iconTint = if (state.recordingState == RecordingState.RECORDING) {
                     Color(0xFFFF3B30)
                 } else {
                     NeonPrimaryFixed
@@ -218,8 +248,9 @@ fun RecordScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         // Waveform Visualizer
-        val isAnimating = recordingState == RecordingState.RECORDING
+        val isAnimating = state.recordingState == RecordingState.RECORDING
         WaveformVisualizer(
+            amplitudes = state.amplitudes,
             isAnimating = isAnimating,
             modifier = Modifier
                 .fillMaxWidth()
@@ -230,7 +261,7 @@ fun RecordScreen(
 
         // Sound Name Input (only visible/interactable in IDLE and FINISHED states)
         AnimatedVisibility(
-            visible = recordingState != RecordingState.RECORDING,
+            visible = state.recordingState != RecordingState.RECORDING,
             enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
             exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 })
         ) {
@@ -263,7 +294,7 @@ fun RecordScreen(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Box(modifier = Modifier.weight(1f)) {
-                    if (soundName.isEmpty()) {
+                    if (state.soundName.isEmpty()) {
                         Text(
                             text = "Sound Name...",
                             style = MaterialTheme.typography.bodyLarge.copy(
@@ -272,8 +303,8 @@ fun RecordScreen(
                         )
                     }
                     BasicTextField(
-                        value = soundName,
-                        onValueChange = { soundName = it },
+                        value = state.soundName,
+                        onValueChange = onSoundNameChange,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                             color = NeonOnSurface
                         ),
@@ -291,7 +322,7 @@ fun RecordScreen(
 
         // Action Row (Save / Discard) - visible when FINISHED
         AnimatedVisibility(
-            visible = recordingState == RecordingState.FINISHED,
+            visible = state.recordingState == RecordingState.FINISHED,
             enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
             exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 })
         ) {
@@ -301,11 +332,7 @@ fun RecordScreen(
             ) {
                 // Discard Button
                 Button(
-                    onClick = {
-                        recordingState = RecordingState.IDLE
-                        soundName = ""
-                        seconds = 0
-                    },
+                    onClick = onDiscardClick,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.Transparent,
                         contentColor = NeonError
@@ -324,12 +351,7 @@ fun RecordScreen(
 
                 // Save Button
                 Button(
-                    onClick = {
-                        // Logic to save (UI state reset in this phase)
-                        recordingState = RecordingState.IDLE
-                        soundName = ""
-                        seconds = 0
-                    },
+                    onClick = onSaveClick,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = NeonSurfaceContainer,
                         contentColor = NeonPrimaryFixed
@@ -360,40 +382,16 @@ fun RecordScreen(
 
 @Composable
 fun WaveformVisualizer(
+    amplitudes: List<Float>,
     isAnimating: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val barCount = 28
-    // Cache base random heights so they remain static in resting state
-    val baseHeights = remember { List(barCount) { (15..45).random() / 100f } }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "waveform")
-    val animValues = List(barCount) { index ->
-        if (isAnimating) {
-            infiniteTransition.animateFloat(
-                initialValue = 0.1f,
-                targetValue = (50..100).random() / 100f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(
-                        durationMillis = (400..900).random(),
-                        easing = FastOutSlowInEasing
-                    ),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "bar_$index"
-            )
-        } else {
-            remember { mutableStateOf(baseHeights[index]) }
-        }
-    }
-
     Row(
         modifier = modifier.clip(RoundedCornerShape(Dimens.RadiusMd)),
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.Bottom
     ) {
-        animValues.forEach { animState ->
-            val heightFraction = animState.value
+        amplitudes.forEach { heightFraction ->
             Box(
                 modifier = Modifier
                     .width(4.dp)
@@ -410,6 +408,12 @@ fun WaveformVisualizer(
 @Composable
 fun RecordScreenIdlePreview() {
     NeonDeckTheme {
-        RecordScreen()
+        RecordScreenContent(
+            state = RecordUiState(),
+            onRecordClick = {},
+            onSoundNameChange = {},
+            onDiscardClick = {},
+            onSaveClick = {}
+        )
     }
 }

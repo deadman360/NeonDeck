@@ -5,6 +5,8 @@ import dev.deadman.neondeck.data.audio.AudioPlayerImpl
 import dev.deadman.neondeck.data.audio.AudioTrimmerImpl
 import dev.deadman.neondeck.data.local.SoundDatabase
 import dev.deadman.neondeck.data.repository.SoundRepositoryImpl
+import dev.deadman.neondeck.domain.repository.AudioRecorder
+import dev.deadman.neondeck.data.audio.AudioRecorderImpl
 import dev.deadman.neondeck.domain.repository.AudioPlayer
 import dev.deadman.neondeck.domain.repository.AudioTrimmer
 import dev.deadman.neondeck.domain.repository.SoundRepository
@@ -15,6 +17,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val dataModule = module {
+    single<AudioRecorder> { AudioRecorderImpl(androidContext()) }
     single {
         Room.databaseBuilder(
             androidContext(),

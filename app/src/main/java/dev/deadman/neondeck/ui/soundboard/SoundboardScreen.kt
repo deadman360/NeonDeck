@@ -70,6 +70,9 @@ import dev.deadman.neondeck.ui.soundboard.components.SoundRow
 import dev.deadman.neondeck.ui.theme.Dimens
 // Theme imports removed
 
+import org.koin.androidx.compose.koinViewModel
+import dev.deadman.neondeck.ui.record.RecordViewModel
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SoundboardScreen(
@@ -77,6 +80,7 @@ fun SoundboardScreen(
     onAddSoundClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val recordViewModel: RecordViewModel = koinViewModel()
     val state by viewModel.state.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     var isSearching by remember { mutableStateOf(false) }
@@ -203,7 +207,7 @@ fun SoundboardScreen(
                             onDeleteClick = { soundToDelete = it }
                         )
                     }
-                    1 -> RecordScreen()
+                    1 -> RecordScreen(viewModel = recordViewModel)
                     2 -> dev.deadman.neondeck.ui.settings.SettingsScreen()
                 }
             }
