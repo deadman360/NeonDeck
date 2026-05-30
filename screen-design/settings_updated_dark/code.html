@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEONDECK - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "surface-container": "#26193a",
+                "on-error": "#690005",
+                "surface-tint": "#00dddd",
+                "on-secondary-fixed-variant": "#4d3d76",
+                "on-tertiary-container": "#6b58a5",
+                "surface-bright": "#403355",
+                "on-primary": "#003737",
+                "surface-container-lowest": "#140727",
+                "on-primary-container": "#007070",
+                "on-tertiary-fixed-variant": "#4d3a85",
+                "secondary-fixed": "#e9ddff",
+                "on-secondary-fixed": "#210f48",
+                "inverse-primary": "#006a6a",
+                "inverse-on-surface": "#372a4c",
+                "tertiary": "#ffffff",
+                "on-surface": "#ecdcff",
+                "outline": "#839493",
+                "on-background": "#ecdcff",
+                "on-tertiary": "#36216d",
+                "secondary": "#d0bcff",
+                "outline-variant": "#3a4a49",
+                "surface-container-low": "#211536",
+                "primary": "#ffffff",
+                "surface-container-highest": "#3c2e50",
+                "on-surface-variant": "#b9cac9",
+                "error": "#ffb4ab",
+                "secondary-container": "#503f79",
+                "on-tertiary-fixed": "#200558",
+                "surface-container-high": "#302445",
+                "on-primary-fixed": "#002020",
+                "background": "#190c2d",
+                "tertiary-fixed": "#e8ddff",
+                "secondary-fixed-dim": "#d0bcff",
+                "primary-container": "#00fbfb",
+                "on-secondary": "#36265e",
+                "error-container": "#93000a",
+                "surface-variant": "#3c2e50",
+                "inverse-surface": "#ecdcff",
+                "primary-fixed-dim": "#00dddd",
+                "primary-fixed": "#00fbfb",
+                "on-primary-fixed-variant": "#004f4f",
+                "on-error-container": "#ffdad6",
+                "surface-dim": "#190c2d",
+                "tertiary-fixed-dim": "#cebdff",
+                "on-secondary-container": "#c2aef0",
+                "tertiary-container": "#e8ddff",
+                "surface": "#190c2d"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "container-padding": "1.25rem",
+                "stack-sm": "0.5rem",
+                "grid-gutter": "0.75rem",
+                "stack-md": "1rem",
+                "stack-lg": "2rem"
+        },
+        "fontFamily": {
+                "headline-md": [
+                        "Inter"
+                ],
+                "body-sm": [
+                        "Inter"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "Inter"
+                ],
+                "body-lg": [
+                        "Inter"
+                ],
+                "pad-label": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "headline-md": [
+                        "20px",
+                        {
+                                "lineHeight": "26px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "body-sm": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "28px",
+                        {
+                                "lineHeight": "34px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "body-lg": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "pad-label": [
+                        "13px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.01em",
+                                "fontWeight": "600"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        body {
+            background-color: #0D0221;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3c2e50;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #503f79;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg min-h-screen pb-24 pt-16 selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container-padding h-16 bg-surface dark:bg-surface text-primary-fixed dark:text-primary-fixed border-b border-outline-variant flat no shadows font-headline-md text-headline-md">
+<button class="hover:text-primary-fixed transition-colors duration-200 opacity-80 scale-95 transition-all text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed">NEONDECK</div>
+<button class="hover:text-primary-fixed transition-colors duration-200 opacity-80 scale-95 transition-all text-on-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined">search</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="px-container-padding py-stack-md flex flex-col gap-stack-lg max-w-2xl mx-auto">
+<div class="flex flex-col gap-stack-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Settings</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Configure your soundboard experience.</p>
+</div>
+<!-- Theme Settings Group -->
+<section class="flex flex-col gap-stack-sm">
+<h2 class="font-label-caps text-label-caps text-primary-fixed uppercase tracking-widest border-b border-surface-container-highest pb-2 mb-2">Theme</h2>
+<div class="bg-surface-container-low rounded-lg border border-surface-container-high p-4 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant">palette</span>
+<span class="font-body-lg text-body-lg text-on-surface">App Theme</span>
+</div>
+</div>
+<!-- Segmented Control -->
+<div class="grid grid-cols-3 gap-2 bg-surface-container-lowest p-1 rounded-md border border-surface-container-highest">
+<button class="flex items-center justify-center gap-2 py-2 px-3 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors font-pad-label text-pad-label">
+<span class="material-symbols-outlined text-[18px]">light_mode</span>
+<span>Light</span>
+</button>
+<!-- Active State -->
+<button class="flex items-center justify-center gap-2 py-2 px-3 rounded bg-[#190540] border border-primary-fixed shadow-[inset_0_0_8px_rgba(0,251,251,0.3)] text-on-surface transition-colors font-pad-label text-pad-label">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed">dark_mode</span>
+<span>Dark</span>
+</button>
+<button class="flex items-center justify-center gap-2 py-2 px-3 rounded text-on-surface-variant hover:bg-surface-container-high transition-colors font-pad-label text-pad-label">
+<span class="material-symbols-outlined text-[18px]">settings_suggest</span>
+<span>System</span>
+</button>
+</div>
+</div>
+<!-- Appearance Toggles -->
+<div class="bg-surface-container-low rounded-lg border border-surface-container-high divide-y divide-surface-container-highest">
+<label class="flex items-center justify-between p-4 cursor-pointer group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed transition-colors">blur_on</span>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface">Neon Bloom Effect</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Enable outer glow on active pads</span>
+</div>
+</div>
+<!-- Toggle active -->
+<div class="relative w-10 h-6 bg-[#190540] border border-primary-fixed rounded-full shadow-[inset_0_0_8px_rgba(0,251,251,0.3)] transition-colors">
+<div class="absolute right-1 top-1 w-4 h-4 bg-primary-fixed rounded-full transition-transform"></div>
+</div>
+</label>
+<label class="flex items-center justify-between p-4 cursor-pointer group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">grid_on</span>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface">Compact Grid</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Decrease spacing between sound pads</span>
+</div>
+</div>
+<!-- Toggle inactive -->
+<div class="relative w-10 h-6 bg-surface-container-highest rounded-full transition-colors">
+<div class="absolute left-1 top-1 w-4 h-4 bg-on-surface-variant rounded-full transition-transform"></div>
+</div>
+</label>
+</div>
+</section>
+<!-- About Section -->
+<section class="flex flex-col gap-stack-sm mt-stack-md">
+<h2 class="font-label-caps text-label-caps text-primary-fixed uppercase tracking-widest border-b border-surface-container-highest pb-2 mb-2">About</h2>
+<div class="bg-surface-container-low rounded-lg border border-surface-container-high divide-y divide-surface-container-highest">
+<div class="flex items-center justify-between p-4">
+<span class="font-body-lg text-body-lg text-on-surface">Version</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">App Version 1.0.42</span>
+</div>
+<div class="flex items-center justify-between p-4">
+<span class="font-body-lg text-body-lg text-on-surface">Creator</span>
+<span class="font-body-sm text-body-sm text-primary-fixed hover:underline cursor-pointer">NeonLogic Studio</span>
+</div>
+<div class="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-container-high transition-colors">
+<span class="font-body-lg text-body-lg text-on-surface">Terms of Service</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+</div>
+<div class="flex items-center justify-between p-4 cursor-pointer hover:bg-surface-container-high transition-colors">
+<span class="font-body-lg text-body-lg text-on-surface">Privacy Policy</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">chevron_right</span>
+</div>
+</div>
+<button class="mt-4 w-full py-3 bg-[#190540] border border-error text-error rounded-lg font-pad-label text-pad-label hover:bg-error-container hover:text-on-error-container transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+                Sign Out
+            </button>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-container-padding pb-safe h-20 bg-surface-container dark:bg-surface-container text-primary-fixed dark:text-primary-fixed font-pad-label text-pad-label docked full-width bottom-0 rounded-t-xl border-t border-outline-variant flat no shadows">
+<button class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors w-full h-full">
+<span class="material-symbols-outlined mb-1">grid_view</span>
+<span>Library</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors w-full h-full">
+<span class="material-symbols-outlined mb-1">explore</span>
+<span>Explore</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors w-full h-full">
+<span class="material-symbols-outlined mb-1">mic</span>
+<span>Record</span>
+</button>
+<!-- Active Nav Item -->
+<button class="flex flex-col items-center justify-center text-primary-fixed border-t-2 border-primary-fixed pt-1 shadow-[0_-4px_12px_rgba(0,251,251,0.15)] hover:bg-surface-container-highest transition-colors w-full h-full scale-90 transition-transform duration-150">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span>Settings</span>
+</button>
+</nav>
+</body></html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEONDECK - Library</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#403355",
+                        "error": "#ffb4ab",
+                        "secondary-fixed": "#e9ddff",
+                        "on-tertiary-fixed": "#200558",
+                        "on-error": "#690005",
+                        "surface-dim": "#190c2d",
+                        "on-tertiary": "#36216d",
+                        "outline-variant": "#3a4a49",
+                        "inverse-surface": "#ecdcff",
+                        "surface-tint": "#00dddd",
+                        "inverse-primary": "#006a6a",
+                        "surface-container-highest": "#3c2e50",
+                        "primary": "#ffffff",
+                        "tertiary-fixed-dim": "#cebdff",
+                        "outline": "#839493",
+                        "on-secondary-container": "#c2aef0",
+                        "on-tertiary-fixed-variant": "#4d3a85",
+                        "on-secondary-fixed": "#210f48",
+                        "error-container": "#93000a",
+                        "surface-container": "#26193a",
+                        "on-surface-variant": "#b9cac9",
+                        "surface-container-high": "#302445",
+                        "surface-container-low": "#211536",
+                        "on-secondary": "#36265e",
+                        "primary-container": "#00fbfb",
+                        "surface-container-lowest": "#140727",
+                        "surface": "#190c2d",
+                        "secondary-container": "#503f79",
+                        "on-primary-fixed": "#002020",
+                        "on-secondary-fixed-variant": "#4d3d76",
+                        "tertiary-fixed": "#e8ddff",
+                        "on-error-container": "#ffdad6",
+                        "background": "#190c2d",
+                        "on-primary-fixed-variant": "#004f4f",
+                        "on-surface": "#ecdcff",
+                        "primary-fixed": "#00fbfb",
+                        "tertiary": "#ffffff",
+                        "on-primary-container": "#007070",
+                        "inverse-on-surface": "#372a4c",
+                        "tertiary-container": "#e8ddff",
+                        "on-primary": "#003737",
+                        "secondary": "#d0bcff",
+                        "surface-variant": "#3c2e50",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "on-tertiary-container": "#6b58a5",
+                        "primary-fixed-dim": "#00dddd",
+                        "on-background": "#ecdcff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-sm": "0.5rem",
+                        "container-padding": "1.25rem",
+                        "stack-md": "1rem",
+                        "stack-lg": "2rem",
+                        "grid-gutter": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "pad-label": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "pad-label": ["13px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .pad-active {
+            border-color: theme('colors.primary-container');
+            box-shadow: inset 0 0 8px 0 rgba(0, 251, 251, 0.3);
+        }
+
+        .pad-active .material-symbols-outlined {
+            color: theme('colors.primary-container');
+            text-shadow: 0 0 4px rgba(0, 251, 251, 0.5);
+        }
+
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen flex flex-col pt-16 pb-28">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container-padding h-16 border-b border-outline-variant flat no shadows text-primary-fixed dark:text-primary-fixed">
+<button class="hover:text-primary-fixed transition-colors duration-200 opacity-80 scale-95 transition-all text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed">NEONDECK</h1>
+<button class="hover:text-primary-fixed transition-colors duration-200 text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">search</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-container-padding pt-stack-md flex flex-col gap-stack-lg">
+<!-- Category Chips -->
+<section class="flex gap-stack-sm overflow-x-auto pb-stack-sm snap-x">
+<button class="snap-start flex-none px-4 py-1.5 rounded-full border border-primary-container bg-primary-container text-surface-dim font-pad-label text-pad-label transition-colors">All Sounds</button>
+<button class="snap-start flex-none px-4 py-1.5 rounded-full border border-outline text-on-surface-variant hover:border-primary-container hover:text-primary-container font-pad-label text-pad-label transition-colors">SFX</button>
+<button class="snap-start flex-none px-4 py-1.5 rounded-full border border-outline text-on-surface-variant hover:border-primary-container hover:text-primary-container font-pad-label text-pad-label transition-colors">Vocals</button>
+<button class="snap-start flex-none px-4 py-1.5 rounded-full border border-outline text-on-surface-variant hover:border-primary-container hover:text-primary-container font-pad-label text-pad-label transition-colors">Beats</button>
+</section>
+<!-- Sound Grid -->
+<section class="grid grid-cols-3 gap-grid-gutter">
+<!-- Sound Pad 1 (Active/Looping) -->
+<button class="aspect-square bg-surface-container rounded-lg border border-primary-container pad-active flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 0;">campaign</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Airhorn</span>
+</button>
+<!-- Sound Pad 2 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">graphic_eq</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Bass Drop</span>
+</button>
+<!-- Sound Pad 3 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">piano</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Synth Hit</span>
+</button>
+<!-- Sound Pad 4 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">celebration</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Cheer</span>
+</button>
+<!-- Sound Pad 5 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">volume_down</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Whoosh</span>
+</button>
+<!-- Sound Pad 6 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">sports_esports</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">1UP</span>
+</button>
+<!-- Sound Pad 7 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">notifications</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Ding</span>
+</button>
+<!-- Sound Pad 8 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">bolt</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Zap</span>
+</button>
+<!-- Sound Pad 9 -->
+<button class="aspect-square bg-surface-container rounded-lg border border-transparent hover:border-outline-variant flex flex-col items-center justify-center p-2 gap-2 transition-all active:scale-95" onclick="this.classList.toggle('pad-active')">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">water_drop</span>
+<span class="font-pad-label text-pad-label text-center w-full truncate">Drip</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar (Requested Pill Dock Implementation instead of JSON literal, keeping identity) -->
+<!-- The prompt specifically asked for a "floating, horizontal pill-shaped dock at the bottom center. The dock is 64dp high... contains three icons" -->
+<!-- This overrides the JSON structural shell layout slightly to fulfill the specific prompt request while keeping the Brand Anchors colors/fonts -->
+<nav class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-around h-[64px] bg-surface-container dark:bg-surface-container rounded-full border border-outline-variant shadow-[0_4px_24px_rgba(0,0,0,0.5)] px-6 gap-8 text-primary-fixed dark:text-primary-fixed">
+<!-- Library (Active) -->
+<a aria-label="Library" class="flex flex-col items-center justify-center text-primary-fixed scale-110 transition-transform hover:bg-surface-container-highest rounded-full p-2" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="sr-only">Library</span>
+</a>
+<!-- Record (Inactive) -->
+<a aria-label="Record" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-200 rounded-full p-2 active:scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">mic</span>
+<span class="sr-only">Record</span>
+</a>
+<!-- Settings (Inactive) -->
+<a aria-label="Settings" class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-highest transition-colors duration-200 rounded-full p-2 active:scale-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+<span class="sr-only">Settings</span>
+</a>
+</nav>
+</body></html>

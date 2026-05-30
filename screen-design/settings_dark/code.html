@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEONDECK - Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "surface-container": "#26193a",
+                "surface-container-low": "#211536",
+                "error-container": "#93000a",
+                "surface-variant": "#3c2e50",
+                "outline": "#839493",
+                "on-background": "#ecdcff",
+                "surface-container-lowest": "#140727",
+                "surface-bright": "#403355",
+                "primary-fixed": "#00fbfb",
+                "secondary-container": "#503f79",
+                "outline-variant": "#3a4a49",
+                "on-secondary-fixed": "#210f48",
+                "surface": "#190c2d",
+                "secondary-fixed-dim": "#d0bcff",
+                "surface-tint": "#00dddd",
+                "primary-fixed-dim": "#00dddd",
+                "on-tertiary": "#36216d",
+                "primary": "#ffffff",
+                "on-tertiary-fixed": "#200558",
+                "on-primary-container": "#007070",
+                "on-tertiary-fixed-variant": "#4d3a85",
+                "on-secondary-container": "#c2aef0",
+                "surface-container-highest": "#3c2e50",
+                "primary-container": "#00fbfb",
+                "on-primary": "#003737",
+                "inverse-surface": "#ecdcff",
+                "on-surface-variant": "#b9cac9",
+                "on-primary-fixed": "#002020",
+                "inverse-on-surface": "#372a4c",
+                "on-primary-fixed-variant": "#004f4f",
+                "on-tertiary-container": "#6b58a5",
+                "background": "#190c2d",
+                "secondary-fixed": "#e9ddff",
+                "on-secondary-fixed-variant": "#4d3d76",
+                "surface-container-high": "#302445",
+                "on-secondary": "#36265e",
+                "on-error": "#690005",
+                "tertiary-fixed-dim": "#cebdff",
+                "tertiary-fixed": "#e8ddff",
+                "tertiary-container": "#e8ddff",
+                "surface-dim": "#190c2d",
+                "on-error-container": "#ffdad6",
+                "tertiary": "#ffffff",
+                "on-surface": "#ecdcff",
+                "secondary": "#d0bcff",
+                "inverse-primary": "#006a6a",
+                "error": "#ffb4ab"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "container-padding": "1.25rem",
+                "stack-lg": "2rem",
+                "stack-sm": "0.5rem",
+                "stack-md": "1rem",
+                "grid-gutter": "0.75rem",
+                "margin-mobile": "16px",
+                "max-width": "1440px",
+                "margin-desktop": "40px",
+        },
+        "fontFamily": {
+                "body-lg": [
+                        "Inter"
+                ],
+                "pad-label": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "Inter"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "body-sm": [
+                        "Inter"
+                ],
+                "headline-md": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "body-lg": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "pad-label": [
+                        "13px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-lg": [
+                        "28px",
+                        {
+                                "lineHeight": "34px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "body-sm": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-md": [
+                        "20px",
+                        {
+                                "lineHeight": "26px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "label-sm": ["12px", { "lineHeight": "1.4", "letterSpacing": "0.08em", "fontWeight": "500" }],
+                "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }]
+        }
+},
+    },
+  }
+</script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col pt-16 pb-20 md:pb-0 bg-background">
+<!-- TopAppBar -->
+<header class="bg-surface border-b border-surface-variant fixed top-0 w-full z-50">
+<div class="flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16 w-full max-w-max-width mx-auto">
+<button class="text-on-surface hover:text-primary-fixed transition-colors duration-200 cursor-pointer active:opacity-70 flex items-center justify-center p-2 rounded-full hover:bg-surface-variant/50">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-extrabold tracking-tighter text-primary-fixed">NEONDECK</div>
+<button class="text-on-surface hover:text-primary-fixed transition-colors duration-200 cursor-pointer active:opacity-70 flex items-center justify-center p-2 rounded-full hover:bg-surface-variant/50">
+<span class="material-symbols-outlined">search</span>
+</button>
+<!-- Desktop Nav Cluster (Hidden on Mobile) -->
+<nav class="hidden md:flex items-center space-x-6 ml-8">
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 font-label-md text-label-md flex items-center space-x-2" href="#">
+<span class="material-symbols-outlined">library_music</span>
+<span>Library</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 font-label-md text-label-md flex items-center space-x-2" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span>Explore</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 font-label-md text-label-md flex items-center space-x-2" href="#">
+<span class="material-symbols-outlined">mic</span>
+<span>Record</span>
+</a>
+<a class="text-primary-fixed font-bold transition-colors duration-200 font-label-md text-label-md flex items-center space-x-2 bg-primary-container/20 px-3 py-1.5 rounded-full" href="#">
+<span class="material-symbols-outlined icon-fill text-primary-fixed">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow w-full max-w-[800px] mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12 space-y-8">
+<!-- Profile Section -->
+<section class="bg-surface-container-low border border-primary-container/30 rounded-xl p-6 flex items-center space-x-6 shadow-sm hover:border-primary-fixed transition-colors duration-300">
+<div class="w-20 h-20 rounded-full bg-surface-variant overflow-hidden border-2 border-primary-container shrink-0">
+<img alt="Profile avatar" class="w-full h-full object-cover" data-alt="A highly detailed close-up portrait of a professional individual with a sharp, modern cyberpunk aesthetic. The lighting is high-key and daylight-balanced, casting minimal soft shadows on a pristine white background. The individual wears minimal, tech-forward clothing in deep navy blacks, creating a high-contrast energetic vibe suitable for a premium digital terminal interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc7SptphTBzaAdQN4n12PRYMdJT6ifRF4t53fEfuRIKw1lshxbtQGZfOaLswvw_WsnOYAj1jd_HB_qqk7nBk8pRHXCR-QQ-hININq2Ghd46EIjl8iQ-zgUeXdMhznKR17DbAP4FcYvTerbtPEoVj6vYT2bMxUdkBaKa8HGFblLXUZfKbq47Locpt7SXszQyf-xddVrOLbW-eyIw_agTnQpqwMTnin4qwatuNMb6CSYBY8yh8eeoJXcZhPWjGpYklT9May2gVpI4kI"/>
+</div>
+<div class="flex-grow">
+<h2 class="font-headline-md text-headline-md text-primary">Alex Mercer</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">alex.mercer@neondeck.com</p>
+<div class="mt-3">
+<span class="inline-block bg-primary-container/20 text-primary-fixed font-label-caps text-label-caps px-2 py-1 rounded-sm uppercase tracking-wider">Pro Creator</span>
+</div>
+</div>
+<button class="bg-transparent border border-primary-fixed text-primary-fixed font-pad-label text-pad-label px-4 py-2 rounded flex items-center justify-center hover:bg-primary-fixed/10 transition-colors">
+                Edit Profile
+            </button>
+</section>
+<!-- Settings List -->
+<section class="space-y-2">
+<!-- Account -->
+<a class="group bg-surface-container-low border border-primary-container/30 rounded-lg p-4 flex items-center justify-between hover:border-primary-fixed hover:shadow-sm transition-all duration-200" href="#">
+<div class="flex items-center space-x-4">
+<div class="w-10 h-10 rounded bg-primary-container/10 flex items-center justify-center text-primary-fixed group-hover:bg-primary-fixed group-hover:text-surface transition-colors">
+<span class="material-symbols-outlined">person</span>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg text-primary font-semibold">Account</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Manage your personal details and security</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed transition-colors">chevron_right</span>
+</a>
+<!-- Audio Quality -->
+<a class="group bg-surface-container-low border border-primary-container/30 rounded-lg p-4 flex items-center justify-between hover:border-primary-fixed hover:shadow-sm transition-all duration-200" href="#">
+<div class="flex items-center space-x-4">
+<div class="w-10 h-10 rounded bg-primary-container/10 flex items-center justify-center text-primary-fixed group-hover:bg-primary-fixed group-hover:text-surface transition-colors">
+<span class="material-symbols-outlined">graphic_eq</span>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg text-primary font-semibold">Audio Quality</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">High-fidelity playback settings</p>
+</div>
+</div>
+<div class="flex items-center space-x-3">
+<span class="font-label-caps text-label-caps text-primary-fixed bg-surface-variant px-2 py-1 rounded-sm">Lossless</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed transition-colors">chevron_right</span>
+</div>
+</a>
+<!-- Theme Toggle -->
+<div class="bg-surface-container-low border border-primary-container/30 rounded-lg p-4 flex items-center justify-between">
+<div class="flex items-center space-x-4">
+<div class="w-10 h-10 rounded bg-primary-container/10 flex items-center justify-center text-primary-fixed">
+<span class="material-symbols-outlined">palette</span>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg text-primary font-semibold">Theme</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Dark mode active</p>
+</div>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" disabled="" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-fixed opacity-50 cursor-not-allowed"></div>
+</label>
+</div>
+<!-- Notifications -->
+<a class="group bg-surface-container-low border border-primary-container/30 rounded-lg p-4 flex items-center justify-between hover:border-primary-fixed hover:shadow-sm transition-all duration-200" href="#">
+<div class="flex items-center space-x-4">
+<div class="w-10 h-10 rounded bg-primary-container/10 flex items-center justify-center text-primary-fixed group-hover:bg-primary-fixed group-hover:text-surface transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg text-primary font-semibold">Notifications</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Alerts and push preferences</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed transition-colors">chevron_right</span>
+</a>
+<!-- Help & Support -->
+<a class="group bg-surface-container-low border border-primary-container/30 rounded-lg p-4 flex items-center justify-between hover:border-primary-fixed hover:shadow-sm transition-all duration-200 mt-8" href="#">
+<div class="flex items-center space-x-4">
+<div class="w-10 h-10 rounded bg-surface-variant flex items-center justify-center text-on-surface-variant group-hover:text-primary-fixed transition-colors">
+<span class="material-symbols-outlined">help</span>
+</div>
+<div>
+<h3 class="font-body-lg text-body-lg text-primary font-semibold">Help &amp; Support</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">FAQs and contact</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed transition-colors">open_in_new</span>
+</a>
+</section>
+<div class="text-center mt-12 pb-8">
+<button class="font-pad-label text-pad-label text-error hover:text-error-container hover:underline transition-all">Sign Out</button>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-4">NEONDECK v2.4.1 (build 882)</p>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden bg-surface border-t border-surface-variant fixed bottom-0 w-full z-50">
+<div class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 px-margin-mobile bg-surface pb-safe">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-container/20 hover:text-primary-fixed transition-all active:scale-95 p-2 rounded-lg w-16" href="#">
+<span class="material-symbols-outlined mb-1">library_music</span>
+<span class="font-label-caps text-label-caps text-[10px]">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-container/20 hover:text-primary-fixed transition-all active:scale-95 p-2 rounded-lg w-16" href="#">
+<span class="material-symbols-outlined mb-1">explore</span>
+<span class="font-label-caps text-label-caps text-[10px]">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-primary-container/20 hover:text-primary-fixed transition-all active:scale-95 p-2 rounded-lg w-16" href="#">
+<span class="material-symbols-outlined mb-1">mic</span>
+<span class="font-label-caps text-label-caps text-[10px]">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed font-bold hover:bg-primary-container/20 transition-all active:scale-95 p-2 rounded-lg w-16 bg-primary-container/10" href="#">
+<span class="material-symbols-outlined mb-1 icon-fill">settings</span>
+<span class="font-label-caps text-label-caps text-[10px]">Settings</span>
+</a>
+</div>
+</nav>
+<style>
+        /* iOS safe area support for bottom nav */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .pb-safe {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+    </style>
+</body></html>

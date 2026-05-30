@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Neondeck - Library</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#ffdad6",
+                        "secondary": "#d0bcff",
+                        "tertiary-fixed-dim": "#cebdff",
+                        "outline-variant": "#3a4a49",
+                        "surface-dim": "#190c2d",
+                        "on-tertiary-fixed": "#200558",
+                        "error-container": "#93000a",
+                        "inverse-primary": "#006a6a",
+                        "surface-container": "#26193a",
+                        "surface": "#190c2d",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "error": "#ffb4ab",
+                        "on-surface": "#ecdcff",
+                        "surface-bright": "#403355",
+                        "on-tertiary-fixed-variant": "#4d3a85",
+                        "outline": "#839493",
+                        "secondary-container": "#503f79",
+                        "inverse-on-surface": "#372a4c",
+                        "surface-container-lowest": "#140727",
+                        "on-secondary": "#36265e",
+                        "surface-container-low": "#211536",
+                        "surface-container-high": "#302445",
+                        "on-primary-container": "#007070",
+                        "on-secondary-container": "#c2aef0",
+                        "primary-container": "#00fbfb",
+                        "secondary-fixed": "#e9ddff",
+                        "tertiary-fixed": "#e8ddff",
+                        "on-primary-fixed": "#002020",
+                        "background": "#190c2d",
+                        "surface-container-highest": "#3c2e50",
+                        "on-surface-variant": "#b9cac9",
+                        "on-error": "#690005",
+                        "primary": "#ffffff",
+                        "surface-tint": "#00dddd",
+                        "tertiary-container": "#e8ddff",
+                        "surface-variant": "#3c2e50",
+                        "on-tertiary": "#36216d",
+                        "on-primary-fixed-variant": "#004f4f",
+                        "inverse-surface": "#ecdcff",
+                        "on-secondary-fixed": "#210f48",
+                        "on-secondary-fixed-variant": "#4d3d76",
+                        "on-primary": "#003737",
+                        "primary-fixed-dim": "#00dddd",
+                        "primary-fixed": "#00fbfb",
+                        "on-tertiary-container": "#6b58a5",
+                        "on-background": "#ecdcff",
+                        "tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-md": "1rem",
+                        "grid-gutter": "0.75rem",
+                        "stack-sm": "0.5rem",
+                        "container-padding": "1.25rem",
+                        "stack-lg": "2rem"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "pad-label": ["Inter"],
+                        "label-caps": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "pad-label": ["13px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen pb-24 pt-20 selection:bg-primary-fixed selection:text-background">
+<!-- TopAppBar -->
+<header class="bg-surface border-b border-outline-variant fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container-padding h-16">
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 md:hidden flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed uppercase">NEONDECK</h1>
+</div>
+<!-- Desktop Nav Cluster -->
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-pad-label text-pad-label text-primary-fixed flex items-center gap-2 hover:opacity-80 transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+                Library
+            </a>
+<a class="font-pad-label text-pad-label text-on-surface-variant flex items-center gap-2 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+                Explore
+            </a>
+<a class="font-pad-label text-pad-label text-on-surface-variant flex items-center gap-2 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+                Record
+            </a>
+<a class="font-pad-label text-pad-label text-on-surface-variant flex items-center gap-2 hover:text-primary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                Settings
+            </a>
+</nav>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 flex items-center justify-center">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="px-container-padding max-w-3xl mx-auto">
+<h2 class="font-label-caps text-label-caps text-on-surface-variant mb-stack-md uppercase tracking-widest mt-stack-md">My Sounds</h2>
+<div class="flex flex-col gap-stack-sm">
+<!-- Sound Item: Inactive -->
+<button class="flex items-center w-full text-left bg-surface-container-low border border-outline-variant hover:border-primary-fixed/50 rounded-lg p-2 transition-all duration-200 group">
+<div class="w-16 h-16 shrink-0 bg-surface-container-highest rounded overflow-hidden mr-4 border border-outline-variant/30">
+<img alt="Sound thumbnail" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" data-alt="A macro photograph of an analog synthesizer circuit board, bathed in cool, deep purple atmospheric lighting. Sharp geometric lines and metallic components are visible, emphasizing technical precision. The overall aesthetic is neon-noir minimalism, devoid of bright colors except for a subtle, cool tonal shift." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPvoJkx7hLwWBcKERmcNRz6eNt9Ay7Dje6rM1isnbYByq4XK2D8QK-oZQC67gwh3adyr4oPootuyPQnDN3dgEVjLDmstsKUgN0KlPo1n6BzFzye-xqIsQ4UhM_U_AVnMc1PTaYJbyBCmg_TAhFu9KbSptSgZRRRSIYw3gIIErjlCXudTQp_Q2U9iYM0uY-H1GR5IxhWPoVI71fjFXTgKEGJSrz7M1HW7xUSAYUEL6SBAWDKipDwDmmbNSiK_9N69wsXvs3DGpxqR4"/>
+</div>
+<div class="flex-1">
+<h3 class="font-body-lg text-body-lg text-on-surface">Sub Bass Drop</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">0:04 • .wav</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed mr-2 opacity-0 group-hover:opacity-100 transition-opacity" data-icon="play_arrow">play_arrow</span>
+</button>
+<!-- Sound Item: Active (Playing) -->
+<button class="flex items-center w-full text-left bg-surface-container border border-primary-fixed rounded-lg p-2 transition-all duration-200 shadow-[inset_0_0_12px_rgba(0,251,251,0.2)]">
+<div class="w-16 h-16 shrink-0 bg-surface-container-highest rounded overflow-hidden mr-4 border border-primary-fixed/50 relative">
+<img alt="Sound thumbnail" class="w-full h-full object-cover" data-alt="Abstract digital rendering of a soundwave represented by glowing cyan geometric lines on a completely black background. The lines are sharp and precise, vibrating slightly, illuminating the deep void with a functional, technical light. The visual style strongly aligns with a focused, high-performance studio interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfnvB8F9bLCE3ht1hHJHiWlW2T8-z2JY5XVk6CfCk5at3hGjbyQJfPBss6p8rouLiK6PWZ7RluO_gfwotMoya4H6ZDIPytqyzi3slA0oU2No-yMKttI42A7GElnNndVWIZBQMldeaPwSygcSFwJyuRf_P2_CnJVJfPAEBB__97lwNzjF6-0fUL-4_x_WwCR0CLorq78-ueKzJuJXCAue8I2x3V8i0ahK8vB1HWEzQ-XQTg6PPdac4vw2YC5h7e8dAN_UQsW-WIFPY"/>
+<div class="absolute inset-0 bg-primary-fixed/20 mix-blend-overlay"></div>
+</div>
+<div class="flex-1">
+<h3 class="font-body-lg text-body-lg text-primary-fixed font-bold">Cyberpunk Ambience Loop</h3>
+<p class="font-body-sm text-body-sm text-primary-fixed/80 mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] animate-pulse" data-icon="graphic_eq">graphic_eq</span>
+                        Playing...
+                    </p>
+</div>
+<span class="material-symbols-outlined text-primary-fixed mr-2" data-icon="pause">pause</span>
+</button>
+<!-- Sound Item: Inactive -->
+<button class="flex items-center w-full text-left bg-surface-container-low border border-outline-variant hover:border-primary-fixed/50 rounded-lg p-2 transition-all duration-200 group">
+<div class="w-16 h-16 shrink-0 bg-surface-container-highest rounded overflow-hidden mr-4 border border-outline-variant/30">
+<img alt="Sound thumbnail" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" data-alt="Minimalist top-down view of a stark black vinyl record resting on an industrial dark metal surface. A single beam of stark white light reflects off the record's grooves. The composition relies entirely on geometric shapes and high-contrast luminance, perfectly executing a technical, distraction-free aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAn3YDizInQ4MM4Ouj53kbkUNhcjZJAzhNoAWAl9lHqN15hbmwviZCAoIvaCK767gJ-OAjrzw9pIfyLxc1vhNRPNrEOzpybRRmqD3UrM62UPeM9f2ncDj_MMmJIabcODNcCgnhkLEyNxjpP5o7Tl07eVLSovWw092iWqQeN5agLXE2XOuV_oJdSJXgnFiGqmZr2NXnPOXPKlIk9TKkkmReqPnHH1VF6sdvwIZj5dpHDEUv94MBtR3EvvSSFxoqs_zhpx12I80wWiMY"/>
+</div>
+<div class="flex-1">
+<h3 class="font-body-lg text-body-lg text-on-surface">Neon Riff Main</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">0:12 • .mp3</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed mr-2 opacity-0 group-hover:opacity-100 transition-opacity" data-icon="play_arrow">play_arrow</span>
+</button>
+<!-- Sound Item: Inactive -->
+<button class="flex items-center w-full text-left bg-surface-container-low border border-outline-variant hover:border-primary-fixed/50 rounded-lg p-2 transition-all duration-200 group">
+<div class="w-16 h-16 shrink-0 bg-surface-container-highest rounded overflow-hidden mr-4 border border-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-outline-variant text-[32px]" data-icon="music_note">music_note</span>
+</div>
+<div class="flex-1">
+<h3 class="font-body-lg text-body-lg text-on-surface">System Alert 01</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">0:01 • .wav</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed mr-2 opacity-0 group-hover:opacity-100 transition-opacity" data-icon="play_arrow">play_arrow</span>
+</button>
+</div>
+</main>
+<!-- Floating Action Button -->
+<button class="fixed bottom-32 right-container-padding md:bottom-10 md:right-10 w-14 h-14 bg-primary-fixed rounded-full flex items-center justify-center text-background shadow-[0_0_16px_rgba(0,251,251,0.4)] hover:bg-surface-tint hover:scale-95 transition-all duration-200 z-40 group">
+<span class="material-symbols-outlined font-bold text-[28px] group-hover:rotate-90 transition-transform duration-300" data-icon="add">add</span>
+</button>
+<!-- Floating Bottom Bar (Mobile Only) -->
+<div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+<!-- Checkbox for toggle interaction -->
+<input class="peer hidden" id="dock-toggle" type="checkbox"/>
+<!-- Dock Container -->
+<label class="block bg-surface-container-low rounded-full h-16 shadow-[0_0_12px_rgba(0,251,251,0.1)] border border-outline-variant/30 cursor-pointer overflow-hidden transition-all duration-300 ease-in-out peer-checked:h-auto peer-checked:rounded-2xl peer-checked:p-2 peer-checked:w-48 peer-checked:flex peer-checked:flex-col peer-checked:gap-1" for="dock-toggle">
+<!-- Horizontal Layout (Resting) -->
+<div class="flex items-center justify-center h-16 px-6 gap-8 peer-checked:hidden transition-opacity duration-300 opacity-100">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="mic">mic</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="settings">settings</span>
+</div>
+<!-- Vertical Layout (Active/Toggled) -->
+<div class="hidden peer-checked:flex flex-col w-full opacity-0 peer-checked:opacity-100 transition-opacity duration-300 delay-100">
+<div class="flex items-center gap-3 p-3 rounded-xl bg-surface-container text-primary-fixed hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-pad-label text-pad-label">Library</span>
+</div>
+<div class="flex items-center gap-3 p-3 rounded-xl text-on-surface-variant hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+<span class="font-pad-label text-pad-label">Record</span>
+</div>
+<div class="flex items-center gap-3 p-3 rounded-xl text-on-surface-variant hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-pad-label text-pad-label">Settings</span>
+</div>
+</div>
+</label>
+</div>
+</body></html>

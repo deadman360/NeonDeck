@@ -1,5 +1,9 @@
 package dev.deadman.neondeck.ui.settings
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,196 +24,172 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.ManageAccounts
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Source
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.deadman.neondeck.ui.theme.NeonBackground
 import dev.deadman.neondeck.ui.theme.NeonDeckTheme
-import dev.deadman.neondeck.ui.theme.NeonError
-import dev.deadman.neondeck.ui.theme.NeonOnSurface
-import dev.deadman.neondeck.ui.theme.NeonOnSurfaceVariant
-import dev.deadman.neondeck.ui.theme.NeonOutlineVariant
-import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
-import dev.deadman.neondeck.ui.theme.NeonPrimaryFixed
-import dev.deadman.neondeck.ui.theme.NeonSurface
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainer
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerHigh
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerHighest
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun SettingsScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = koinViewModel()
 ) {
-    var selectedThemeIndex by remember { mutableIntStateOf(1) } // 0=Light, 1=Dark, 2=System
+    val context = LocalContext.current
+    val themeMode by viewModel.themeMode.collectAsState()
+    val audioQuality by viewModel.audioQuality.collectAsState()
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(NeonBackground)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Profile Header
-        ProfileHeader()
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // Settings List
-        SettingsMenuItem(
-            icon = Icons.Filled.ManageAccounts,
-            label = "Account"
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        SettingsMenuItem(
-            icon = Icons.Filled.HighQuality,
-            label = "Audio Quality",
-            trailingText = "Lossless"
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Theme Selection
-        ThemeSelector(
-            selectedIndex = selectedThemeIndex,
-            onSelected = { selectedThemeIndex = it }
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        SettingsMenuItem(
-            icon = Icons.Filled.Notifications,
-            label = "Notifications"
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        SettingsMenuItem(
-            icon = Icons.Filled.Help,
-            label = "Help & Support"
-        )
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // About Section
-        AboutSection()
+        // Branding Card Header (Replacing profile section)
+        BrandingCard()
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Sign Out Button
-        SignOutButton()
+        // Theme Selection
+        ThemeSelector(
+            selectedIndex = themeMode,
+            onSelected = { viewModel.setThemeMode(it) }
+        )
+        
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Audio Quality settings
+        SettingsMenuItem(
+            icon = Icons.Filled.HighQuality,
+            label = "Audio Quality",
+            trailingText = audioQuality,
+            onClick = {
+                val nextQuality = if (audioQuality == "Standard") "Lossless" else "Standard"
+                viewModel.setAudioQuality(nextQuality)
+                Toast.makeText(context, "Audio Quality set to $nextQuality", Toast.LENGTH_SHORT).show()
+            }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Backups Section
+        SettingsMenuItem(
+            icon = Icons.Filled.Backup,
+            label = "Backup Library",
+            trailingText = "Export",
+            onClick = {
+                viewModel.exportBackup()
+                Toast.makeText(context, "Backup exported successfully (local placeholder)", Toast.LENGTH_SHORT).show()
+            }
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        SettingsMenuItem(
+            icon = Icons.Filled.Backup,
+            label = "Restore Library",
+            trailingText = "Import",
+            onClick = {
+                viewModel.importBackup()
+                Toast.makeText(context, "Backup imported successfully (local placeholder)", Toast.LENGTH_SHORT).show()
+            }
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Open Source / Community
+        SettingsMenuItem(
+            icon = Icons.Filled.Source,
+            label = "GitHub Repository",
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/deadman360/NeonDeck"))
+                context.startActivity(intent)
+            }
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // About Section
+        AboutSection()
 
         Spacer(modifier = Modifier.height(32.dp))
     }
 }
 
 @Composable
-private fun ProfileHeader() {
+private fun BrandingCard() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(16.dp))
+            .padding(20.dp)
     ) {
-        // Avatar
-        Box(contentAlignment = Alignment.BottomEnd) {
-            Box(
-                modifier = Modifier
-                    .size(96.dp)
-                    .clip(CircleShape)
-                    .background(NeonSurfaceContainer)
-                    .border(
-                        BorderStroke(2.dp, NeonOutlineVariant),
-                        CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Person,
-                    contentDescription = "Profile",
-                    tint = NeonOnSurfaceVariant,
-                    modifier = Modifier.size(40.dp)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(NeonSurfaceContainerHighest)
-                    .border(
-                        BorderStroke(1.dp, NeonOutlineVariant),
-                        CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Edit,
-                    contentDescription = "Edit Profile",
-                    tint = NeonPrimaryFixed,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Code,
+                contentDescription = "Open Source Code",
+                tint = MaterialTheme.colorScheme.background,
+                modifier = Modifier.size(32.dp)
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Name
         Text(
-            text = "Alex Mercer",
-            style = MaterialTheme.typography.headlineLarge,
-            color = NeonOnSurface
+            text = "NeonDeck",
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "LOCAL & OPEN SOURCE",
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // PRO CREATOR badge
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .border(
-                    BorderStroke(1.dp, NeonPrimaryFixed),
-                    RoundedCornerShape(50)
-                )
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Verified,
-                contentDescription = "Verified",
-                tint = NeonPrimaryFixed,
-                modifier = Modifier.size(14.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "PRO CREATOR",
-                style = MaterialTheme.typography.labelMedium,
-                color = NeonPrimaryFixed
-            )
-        }
+        Text(
+            text = "Create, trim, and play custom sounds offline. Entirely local, tracking-free, and privacy-respecting.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 8.dp)
+        )
     }
 }
 
@@ -224,7 +204,7 @@ private fun SettingsMenuItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(NeonSurfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -237,13 +217,13 @@ private fun SettingsMenuItem(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(NeonSurfaceContainerHigh),
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
-                    tint = NeonOnSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -251,7 +231,7 @@ private fun SettingsMenuItem(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
-                color = NeonOnSurface
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -262,14 +242,15 @@ private fun SettingsMenuItem(
                 Text(
                     text = trailingText,
                     style = MaterialTheme.typography.bodySmall,
-                    color = NeonPrimaryFixed
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Icon(
                 imageVector = Icons.Filled.ChevronRight,
                 contentDescription = "Navigate",
-                tint = NeonOnSurfaceVariant,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -287,7 +268,7 @@ private fun ThemeSelector(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(NeonSurfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(16.dp)
     ) {
         Row(
@@ -297,21 +278,21 @@ private fun ThemeSelector(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(NeonSurfaceContainerHigh),
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.Palette,
                     contentDescription = "Theme",
-                    tint = NeonOnSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(24.dp)
                 )
             }
             Spacer(modifier = Modifier.width(16.dp))
             Text(
-                text = "Theme",
+                text = "Theme Mode",
                 style = MaterialTheme.typography.bodyLarge,
-                color = NeonOnSurface
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -322,9 +303,9 @@ private fun ThemeSelector(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(6.dp))
-                .background(NeonSurfaceContainerHighest)
+                .background(MaterialTheme.colorScheme.background)
                 .border(
-                    BorderStroke(1.dp, NeonOutlineVariant.copy(alpha = 0.5f)),
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                     RoundedCornerShape(6.dp)
                 )
                 .padding(4.dp)
@@ -338,14 +319,10 @@ private fun ThemeSelector(
                         .then(
                             if (isSelected) {
                                 Modifier
-                                    .background(NeonSurface)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .border(
-                                        BorderStroke(1.dp, NeonPrimaryFixed),
+                                        BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer),
                                         RoundedCornerShape(4.dp)
-                                    )
-                                    .shadow(
-                                        elevation = 0.dp,
-                                        shape = RoundedCornerShape(4.dp)
                                     )
                             } else {
                                 Modifier
@@ -358,8 +335,9 @@ private fun ThemeSelector(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isSelected) NeonPrimaryFixed else NeonOnSurfaceVariant,
-                        textAlign = TextAlign.Center
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                     )
                 }
             }
@@ -371,44 +349,20 @@ private fun ThemeSelector(
 private fun AboutSection() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(vertical = 16.dp)
+        modifier = Modifier.fillMaxWidth()
     ) {
         Text(
-            text = "App Version 1.0",
+            text = "App Version 1.0 (Open Source)",
             style = MaterialTheme.typography.bodySmall,
-            color = NeonOnSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "CREATOR: NEONLOGIC STUDIO",
+            text = "LICENSED UNDER MIT LICENSE",
             style = MaterialTheme.typography.labelMedium.copy(
                 letterSpacing = 0.1.sp
             ),
-            color = NeonOnSurfaceVariant.copy(alpha = 0.7f)
-        )
-    }
-}
-
-@Composable
-private fun SignOutButton(
-    onClick: () -> Unit = {}
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .border(
-                BorderStroke(1.dp, NeonError),
-                RoundedCornerShape(8.dp)
-            )
-            .clickable { onClick() }
-            .padding(vertical = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "Sign Out",
-            style = MaterialTheme.typography.headlineMedium,
-            color = NeonError
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
     }
 }

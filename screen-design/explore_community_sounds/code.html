@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEONDECK - Explore</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "error": "#ffb4ab",
+                    "secondary-fixed": "#e9ddff",
+                    "on-surface-variant": "#b9cac9",
+                    "surface-bright": "#403355",
+                    "primary": "#ffffff",
+                    "secondary-fixed-dim": "#d0bcff",
+                    "outline-variant": "#3a4a49",
+                    "primary-fixed": "#00fbfb",
+                    "on-primary-fixed": "#002020",
+                    "surface-dim": "#190c2d",
+                    "secondary": "#d0bcff",
+                    "surface-container-low": "#211536",
+                    "on-tertiary-fixed": "#200558",
+                    "on-tertiary": "#36216d",
+                    "error-container": "#93000a",
+                    "on-error": "#690005",
+                    "outline": "#839493",
+                    "on-background": "#ecdcff",
+                    "primary-container": "#00fbfb",
+                    "on-surface": "#ecdcff",
+                    "surface-tint": "#00dddd",
+                    "on-primary": "#003737",
+                    "on-error-container": "#ffdad6",
+                    "tertiary": "#ffffff",
+                    "tertiary-fixed-dim": "#cebdff",
+                    "on-primary-fixed-variant": "#004f4f",
+                    "tertiary-container": "#e8ddff",
+                    "on-tertiary-fixed-variant": "#4d3a85",
+                    "secondary-container": "#503f79",
+                    "on-secondary-fixed": "#210f48",
+                    "on-tertiary-container": "#6b58a5",
+                    "on-secondary-container": "#c2aef0",
+                    "on-secondary-fixed-variant": "#4d3d76",
+                    "on-secondary": "#36265e",
+                    "surface-container-lowest": "#140727",
+                    "tertiary-fixed": "#e8ddff",
+                    "surface-container-highest": "#3c2e50",
+                    "surface-container": "#26193a",
+                    "surface-container-high": "#302445",
+                    "on-primary-container": "#007070",
+                    "inverse-on-surface": "#372a4c",
+                    "surface": "#190c2d",
+                    "primary-fixed-dim": "#00dddd",
+                    "inverse-surface": "#ecdcff",
+                    "surface-variant": "#3c2e50",
+                    "background": "#190c2d",
+                    "inverse-primary": "#006a6a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "grid-gutter": "0.75rem",
+                    "stack-sm": "0.5rem",
+                    "container-padding": "1.25rem",
+                    "stack-lg": "2rem",
+                    "stack-md": "1rem"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "pad-label": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-caps": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["20px", {"lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "pad-label": ["13px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .neon-glow {
+            box-shadow: 0 0 8px rgba(0, 251, 251, 0.3), inset 0 0 4px rgba(0, 251, 251, 0.2);
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen font-body-lg flex flex-col pb-24 pt-16">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container-padding h-16 bg-surface dark:bg-surface border-b border-outline-variant flat no shadows">
+<button class="text-primary-fixed dark:text-primary-fixed hover:text-primary-fixed transition-colors duration-200 active:opacity-80 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed">NEONDECK</div>
+<button class="text-primary-fixed dark:text-primary-fixed hover:text-primary-fixed transition-colors duration-200 active:opacity-80 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</header>
+<main class="flex-grow px-container-padding py-stack-md flex flex-col gap-stack-lg max-w-7xl mx-auto w-full">
+<!-- Search Bar Area -->
+<div class="w-full">
+<div class="relative w-full">
+<input class="w-full bg-surface-container-low border-0 border-b border-outline-variant text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:border-primary-fixed py-3 pl-4 pr-10 font-body-lg transition-colors duration-200" placeholder="Search sounds, boards, creators..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+</div>
+<!-- Category Chips -->
+<div class="flex gap-2 mt-stack-sm overflow-x-auto hide-scrollbar py-2">
+<button class="px-4 py-1.5 rounded-full border border-primary-fixed bg-primary-fixed text-surface-lowest font-pad-label text-pad-label whitespace-nowrap">All</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant font-pad-label text-pad-label whitespace-nowrap hover:border-primary-fixed hover:text-primary-fixed transition-colors">Gaming</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant font-pad-label text-pad-label whitespace-nowrap hover:border-primary-fixed hover:text-primary-fixed transition-colors">Podcasts</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant font-pad-label text-pad-label whitespace-nowrap hover:border-primary-fixed hover:text-primary-fixed transition-colors">Meme</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant font-pad-label text-pad-label whitespace-nowrap hover:border-primary-fixed hover:text-primary-fixed transition-colors">Anime</button>
+</div>
+</div>
+<!-- Section 1: Featured Soundboards -->
+<section>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-stack-sm">Featured Soundboards</h2>
+<div class="flex gap-grid-gutter overflow-x-auto hide-scrollbar pb-4 snap-x">
+<!-- Board Card 1 -->
+<div class="min-w-[240px] flex-shrink-0 bg-surface-container rounded-lg overflow-hidden border border-surface-variant snap-start group hover:border-primary-fixed transition-colors cursor-pointer">
+<div class="h-32 bg-surface-container-high relative">
+<img alt="Gamer soundboard graphic" class="w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="A sleek, neon-lit gaming setup in a dark room. Deep purple ambient lighting contrasts with sharp, bright cyan accents glowing from the mechanical keyboard and monitor edges. High contrast, minimalist composition reflecting a 'Neon-Noir' aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPQlM7Eu66yaqaSeUX7njgRcKpjpAURzGSgfEULh2txKPc69CKWhZFUOG9Tme06Teh_7wBwrRINpfjRMB2Nv3yYnkJvePhlxPrBQOnzXNvcV2iFzeCLsTCf6TMs32WKDYkRR08R5AcOTgGWdRHnYXniN96lKyeTVyVuO8LriZNFu4gk5ByOmkwfuJ6qzV6MIBt9LDEQ1OTz-8gQoOt1nk9glHJQr-2AsXYNeG0EOmSBMugsHTtWUTtVQXUzNKDDlu8FpTvdHiJ-Dc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent"></div>
+<div class="absolute bottom-2 left-3 right-3 flex justify-between items-end">
+<div class="font-label-caps text-label-caps text-primary-fixed bg-surface-lowest/80 px-2 py-0.5 rounded">PRO</div>
+<span class="material-symbols-outlined text-on-surface opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md">play_circle</span>
+</div>
+</div>
+<div class="p-3">
+<h3 class="font-headline-md text-headline-md text-on-surface truncate">Streamer Starter Pack</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-1">by NeoNinja</p>
+</div>
+</div>
+<!-- Board Card 2 -->
+<div class="min-w-[240px] flex-shrink-0 bg-surface-container rounded-lg overflow-hidden border border-surface-variant snap-start group hover:border-primary-fixed transition-colors cursor-pointer">
+<div class="h-32 bg-surface-container-high relative">
+<img alt="Abstract soundwave" class="w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="Abstract digital art featuring sharp geometric soundwaves. The color palette is strictly deep space purple (#0D0221) illuminated by striking, functional cyan (#00fbfb) light paths. Minimalist, high-tech, and atmospheric depth without heavy shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChmb_18445EwxmryQKgYZL8R1Fd50MIYrN0hFP4z3nqnu8AjuQeF5oaAUaSph6GAafMRJyoEOKZyrei9ZlJK-V8vR_DuStRArNTGfQCE_-12eQKoXpNWgCT5rQ8czWb11Yg6SP2Z-y9wpTqvdX7kqQevPotF29JMxQ1uTLOd-Tg-6c7I5uAYP_yr7T5ZyPfpqt61NNgM_gfD5gUzMKONWAGGEn20XrV3QaKJ1uWhIjV4wfHbUqlG2SvGz8aBIBeclHVb9aY18VST0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent"></div>
+<div class="absolute bottom-2 left-3 right-3 flex justify-between items-end">
+<div class="font-label-caps text-label-caps text-on-surface-variant bg-surface-lowest/80 px-2 py-0.5 rounded border border-outline-variant">FREE</div>
+<span class="material-symbols-outlined text-on-surface opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md">play_circle</span>
+</div>
+</div>
+<div class="p-3">
+<h3 class="font-headline-md text-headline-md text-on-surface truncate">Lo-Fi Beats Drops</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-1">by ChillWave</p>
+</div>
+</div>
+<!-- Board Card 3 -->
+<div class="min-w-[240px] flex-shrink-0 bg-surface-container rounded-lg overflow-hidden border border-surface-variant snap-start group hover:border-primary-fixed transition-colors cursor-pointer">
+<div class="h-32 bg-surface-container-high relative">
+<img alt="Retro synthwave" class="w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="A stylized retro-futuristic landscape with a minimalist grid stretching into the horizon. Rendered in monochromatic deep dark purples with brilliant cyan glowing lines tracing the grid. Evokes a focused, technological atmosphere consistent with a neon-noir UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqKBC3jSBRTEX9QoQSKpWgyCMWnq_uTTegtZ4md_Bfdl4Q3NRuph5Wtma2op2bWvoLouimBemM-xRlIjB4TbO3wpdxx47Di4h6cXFMo4yp6-hjJYVERQF2XvEtPcbtpRIbHy508EzYzB4K1Mr30uTyW0rcxeQgCUwEEZtsSedGc7W5NHYicAM-QDY9sEaPCU0NBXG2BK-uGsa5qS1RBgNY9oUpn_7o0EO44Wju1kazb9JV1oX3dAqdib4TZpoR0iU9qqr2psLgpM8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent"></div>
+<div class="absolute bottom-2 left-3 right-3 flex justify-between items-end">
+<div class="font-label-caps text-label-caps text-on-surface-variant bg-surface-lowest/80 px-2 py-0.5 rounded border border-outline-variant">FREE</div>
+<span class="material-symbols-outlined text-on-surface opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md">play_circle</span>
+</div>
+</div>
+<div class="p-3">
+<h3 class="font-headline-md text-headline-md text-on-surface truncate">8-Bit Essentials</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate mt-1">by PixelPunch</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 2: Trending Sounds -->
+<section>
+<div class="flex justify-between items-end mb-stack-sm">
+<h2 class="font-headline-md text-headline-md text-on-surface">Trending Sounds</h2>
+<button class="font-body-sm text-body-sm text-primary-fixed hover:underline">View All</button>
+</div>
+<div class="flex flex-col gap-2">
+<!-- Sound Item 1 -->
+<div class="bg-surface-container-low border border-surface-variant p-3 rounded-lg flex items-center gap-3 hover:bg-surface-container transition-colors group">
+<button class="w-10 h-10 rounded border border-primary-fixed bg-surface-dim flex items-center justify-center text-primary-fixed neon-glow flex-shrink-0 active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="play_arrow" data-weight="fill" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+<div class="flex-grow min-w-0">
+<div class="font-pad-label text-pad-label text-on-surface truncate">Bruh Effect #2</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Meme · 1.2s</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors p-2">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+</div>
+<!-- Sound Item 2 -->
+<div class="bg-surface-container-low border border-surface-variant p-3 rounded-lg flex items-center gap-3 hover:bg-surface-container transition-colors group">
+<button class="w-10 h-10 rounded border border-outline-variant bg-surface-dim flex items-center justify-center text-on-surface-variant group-hover:border-primary-fixed group-hover:text-primary-fixed transition-colors flex-shrink-0 active:scale-95">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+<div class="flex-grow min-w-0">
+<div class="font-pad-label text-pad-label text-on-surface truncate">Synth Riser Long</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">SFX · 4.5s</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors p-2">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+</div>
+<!-- Sound Item 3 -->
+<div class="bg-surface-container-low border border-surface-variant p-3 rounded-lg flex items-center gap-3 hover:bg-surface-container transition-colors group">
+<button class="w-10 h-10 rounded border border-outline-variant bg-surface-dim flex items-center justify-center text-on-surface-variant group-hover:border-primary-fixed group-hover:text-primary-fixed transition-colors flex-shrink-0 active:scale-95">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+<div class="flex-grow min-w-0">
+<div class="font-pad-label text-pad-label text-on-surface truncate">Airhorn Blast (Echo)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Gaming · 2.1s</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors p-2">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+</div>
+<!-- Sound Item 4 -->
+<div class="bg-surface-container-low border border-surface-variant p-3 rounded-lg flex items-center gap-3 hover:bg-surface-container transition-colors group">
+<button class="w-10 h-10 rounded border border-outline-variant bg-surface-dim flex items-center justify-center text-on-surface-variant group-hover:border-primary-fixed group-hover:text-primary-fixed transition-colors flex-shrink-0 active:scale-95">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+<div class="flex-grow min-w-0">
+<div class="font-pad-label text-pad-label text-on-surface truncate">Victory Fanfare Short</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Gaming · 3.0s</div>
+</div>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors p-2">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-container-padding pb-safe h-20 bg-surface-container dark:bg-surface-container border-t border-outline-variant rounded-t-xl flat no shadows md:hidden">
+<button class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 w-16 h-full">
+<span class="material-symbols-outlined mb-1" data-icon="grid_view">grid_view</span>
+<span class="font-pad-label text-pad-label">Library</span>
+</button>
+<!-- Active state applied to 'Explore' -->
+<button class="flex flex-col items-center justify-center text-primary-fixed border-t-2 border-primary-fixed pt-1 shadow-[0_-4px_12px_rgba(0,251,251,0.15)] hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 w-16 h-full">
+<span class="material-symbols-outlined mb-1" data-icon="explore" data-weight="fill" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="font-pad-label text-pad-label">Explore</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 w-16 h-full">
+<span class="material-symbols-outlined mb-1" data-icon="mic">mic</span>
+<span class="font-pad-label text-pad-label">Record</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors active:scale-90 duration-150 w-16 h-full">
+<span class="material-symbols-outlined mb-1" data-icon="settings">settings</span>
+<span class="font-pad-label text-pad-label">Settings</span>
+</button>
+</nav>
+</body></html>

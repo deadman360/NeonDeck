@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NeonDeck - Morphed Navigation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#403355",
+                        "error": "#ffb4ab",
+                        "secondary-fixed": "#e9ddff",
+                        "on-tertiary-fixed": "#200558",
+                        "on-error": "#690005",
+                        "surface-dim": "#190c2d",
+                        "on-tertiary": "#36216d",
+                        "outline-variant": "#3a4a49",
+                        "inverse-surface": "#ecdcff",
+                        "surface-tint": "#00dddd",
+                        "inverse-primary": "#006a6a",
+                        "surface-container-highest": "#3c2e50",
+                        "primary": "#ffffff",
+                        "tertiary-fixed-dim": "#cebdff",
+                        "outline": "#839493",
+                        "on-secondary-container": "#c2aef0",
+                        "on-tertiary-fixed-variant": "#4d3a85",
+                        "on-secondary-fixed": "#210f48",
+                        "error-container": "#93000a",
+                        "surface-container": "#26193a",
+                        "on-surface-variant": "#b9cac9",
+                        "surface-container-high": "#302445",
+                        "surface-container-low": "#211536",
+                        "on-secondary": "#36265e",
+                        "primary-container": "#00fbfb",
+                        "surface-container-lowest": "#140727",
+                        "surface": "#190c2d",
+                        "secondary-container": "#503f79",
+                        "on-primary-fixed": "#002020",
+                        "on-secondary-fixed-variant": "#4d3d76",
+                        "tertiary-fixed": "#e8ddff",
+                        "on-error-container": "#ffdad6",
+                        "background": "#190c2d",
+                        "on-primary-fixed-variant": "#004f4f",
+                        "on-surface": "#ecdcff",
+                        "primary-fixed": "#00fbfb",
+                        "tertiary": "#ffffff",
+                        "on-primary-container": "#007070",
+                        "inverse-on-surface": "#372a4c",
+                        "tertiary-container": "#e8ddff",
+                        "on-primary": "#003737",
+                        "secondary": "#d0bcff",
+                        "surface-variant": "#3c2e50",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "on-tertiary-container": "#6b58a5",
+                        "primary-fixed-dim": "#00dddd",
+                        "on-background": "#ecdcff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-sm": "0.5rem",
+                        "container-padding": "1.25rem",
+                        "stack-md": "1rem",
+                        "stack-lg": "2rem",
+                        "grid-gutter": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "pad-label": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "pad-label": ["13px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glow-active {
+            box-shadow: inset 0 0 12px rgba(0, 251, 251, 0.25);
+        }
+        /* Subtly dim the background to emphasize the morphed nav */
+        .scrim {
+            background: radial-gradient(circle at bottom center, rgba(0, 251, 251, 0.05) 0%, rgba(25, 12, 45, 0.8) 100%);
+            pointer-events: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface min-h-screen relative font-body-lg overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-container-padding h-16 bg-surface border-b border-outline-variant">
+<button class="p-2 -ml-2 text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 focus:outline-none">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed">
+            NEONDECK
+        </h1>
+<button class="p-2 -mr-2 text-on-surface-variant hover:text-primary-fixed transition-colors duration-200 focus:outline-none">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">search</span>
+</button>
+</header>
+<!-- Canvas: Soundboard Background Elements -->
+<main class="pt-24 pb-32 px-container-padding">
+<!-- Category Chips -->
+<div class="flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-2">
+<button class="px-4 py-1.5 rounded-full border border-primary-fixed bg-primary-fixed text-on-primary-fixed font-pad-label text-pad-label whitespace-nowrap">
+                All Sounds
+            </button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant font-pad-label text-pad-label whitespace-nowrap hover:border-on-surface transition-colors">
+                Synths
+            </button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant text-on-surface-variant font-pad-label text-pad-label whitespace-nowrap hover:border-on-surface transition-colors">
+                Impacts
+            </button>
+</div>
+<!-- Sound Pads Grid -->
+<div class="grid grid-cols-3 gap-grid-gutter">
+<!-- Active Pad -->
+<button class="aspect-square bg-surface-container rounded-lg flex flex-col items-center justify-center p-2 border border-primary-fixed glow-active relative overflow-hidden group focus:outline-none">
+<span class="material-symbols-outlined text-primary-fixed mb-1" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span class="font-pad-label text-pad-label text-primary-fixed truncate w-full text-center">Kick 01</span>
+<!-- Faint scanline overlay for texture -->
+<div class="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] pointer-events-none opacity-20"></div>
+</button>
+<!-- Inactive Pads -->
+<button class="aspect-square bg-surface-container rounded-lg flex flex-col items-center justify-center p-2 border border-outline-variant/30 hover:border-outline-variant transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-on-surface-variant mb-1" style="font-variation-settings: 'FILL' 0;">graphic_eq</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant truncate w-full text-center">Snare V2</span>
+</button>
+<button class="aspect-square bg-surface-container rounded-lg flex flex-col items-center justify-center p-2 border border-outline-variant/30 hover:border-outline-variant transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-on-surface-variant mb-1" style="font-variation-settings: 'FILL' 0;">blur_on</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant truncate w-full text-center">HiHat C</span>
+</button>
+<button class="aspect-square bg-surface-container rounded-lg flex flex-col items-center justify-center p-2 border border-outline-variant/30 hover:border-outline-variant transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-on-surface-variant mb-1" style="font-variation-settings: 'FILL' 0;">waves</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant truncate w-full text-center">Bass Drop</span>
+</button>
+<button class="aspect-square bg-surface-container rounded-lg flex flex-col items-center justify-center p-2 border border-outline-variant/30 hover:border-outline-variant transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-on-surface-variant mb-1" style="font-variation-settings: 'FILL' 0;">music_note</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant truncate w-full text-center">Lead Arp</span>
+</button>
+<button class="aspect-square bg-surface-container rounded-lg flex flex-col items-center justify-center p-2 border border-outline-variant/30 hover:border-outline-variant transition-colors focus:outline-none">
+<span class="material-symbols-outlined text-on-surface-variant mb-1" style="font-variation-settings: 'FILL' 0;">crisis_alert</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant truncate w-full text-center">Siren</span>
+</button>
+</div>
+</main>
+<!-- Scrim for focus on Morphed Nav -->
+<div class="fixed inset-0 scrim z-40 backdrop-blur-[2px]"></div>
+<!-- The Morphed Active State Navigation Dock -->
+<nav class="fixed bottom-10 left-1/2 transform -translate-x-1/2 w-[220px] bg-surface-container rounded-xl overflow-hidden shadow-[0_12px_48px_rgba(0,0,0,0.8),_0_0_0_1px_rgba(58,74,73,0.5)] z-50 flex flex-col backdrop-blur-md">
+<!-- Active Row (Library) -->
+<a class="flex items-center gap-4 px-5 py-4 bg-surface-container-high border-l-2 border-primary-fixed group transition-all" href="#">
+<span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="font-pad-label text-pad-label text-primary-fixed tracking-wide">Library</span>
+</a>
+<div class="h-[1px] w-full bg-outline-variant/30 ml-12"></div>
+<!-- Inactive Row (Record) -->
+<a class="flex items-center gap-4 px-5 py-4 border-l-2 border-transparent hover:bg-surface-container-highest transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors" style="font-variation-settings: 'FILL' 0;">mic</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant group-hover:text-on-surface transition-colors tracking-wide">Record</span>
+</a>
+<div class="h-[1px] w-full bg-outline-variant/30 ml-12"></div>
+<!-- Inactive Row (Settings) -->
+<a class="flex items-center gap-4 px-5 py-4 border-l-2 border-transparent hover:bg-surface-container-highest transition-colors group" href="#">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors" style="font-variation-settings: 'FILL' 0;">settings</span>
+<span class="font-pad-label text-pad-label text-on-surface-variant group-hover:text-on-surface transition-colors tracking-wide">Settings</span>
+</a>
+</nav>
+</body></html>

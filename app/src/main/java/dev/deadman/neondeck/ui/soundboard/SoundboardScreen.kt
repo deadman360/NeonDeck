@@ -68,13 +68,7 @@ import dev.deadman.neondeck.ui.components.NeonBottomBar
 import dev.deadman.neondeck.ui.record.RecordScreen
 import dev.deadman.neondeck.ui.soundboard.components.SoundRow
 import dev.deadman.neondeck.ui.theme.Dimens
-import dev.deadman.neondeck.ui.theme.NeonBackground
-import dev.deadman.neondeck.ui.theme.NeonOutline
-import dev.deadman.neondeck.ui.theme.NeonOutlineVariant
-import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainer
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerHigh
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerHighest
+// Theme imports removed
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,16 +85,16 @@ fun SoundboardScreen(
 
     val focusManager = LocalFocusManager.current
 
-    Box(modifier = modifier.fillMaxSize().background(NeonBackground)) {
+    Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = NeonBackground,
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 TopAppBar(
                     title = {
                         if (isSearching) {
                             var isFocused by remember { mutableStateOf(false) }
-                            val bottomBorderColor = if (isFocused) NeonPrimaryContainer else NeonOutline
+                            val bottomBorderColor = if (isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outline
 
                             Box(
                                 modifier = Modifier
@@ -124,7 +118,7 @@ fun SoundboardScreen(
                                         color = MaterialTheme.colorScheme.onSurface,
                                         fontSize = 16.sp
                                     ),
-                                    cursorBrush = SolidColor(NeonPrimaryContainer),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primaryContainer),
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(
                                         imeAction = ImeAction.Search
@@ -142,7 +136,7 @@ fun SoundboardScreen(
                                 text = "NEONDECK",
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontWeight = FontWeight.Bold,
-                                    color = NeonPrimaryContainer,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
                                     letterSpacing = 0.1.sp
                                 )
                             )
@@ -171,7 +165,7 @@ fun SoundboardScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = NeonBackground,
+                        containerColor = MaterialTheme.colorScheme.background,
                         titleContentColor = MaterialTheme.colorScheme.onSurface
                     ),
                     modifier = Modifier.statusBarsPadding()
@@ -181,8 +175,8 @@ fun SoundboardScreen(
                 if (activeTab == 0) {
                     FloatingActionButton(
                         onClick = onAddSoundClick,
-                        containerColor = NeonPrimaryContainer,
-                        contentColor = NeonBackground,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.background,
                         shape = RoundedCornerShape(Dimens.RadiusLg),
                         modifier = Modifier.padding(bottom = 80.dp)
                     ) {
@@ -198,7 +192,7 @@ fun SoundboardScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(NeonBackground)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
             ) {
                 when (activeTab) {
@@ -266,9 +260,9 @@ fun SoundboardScreen(
                     )
                 }
             },
-            containerColor = NeonSurfaceContainerHighest,
+            containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(Dimens.RadiusXl),
-            modifier = Modifier.border(BorderStroke(1.dp, NeonOutlineVariant), RoundedCornerShape(Dimens.RadiusXl))
+            modifier = Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(Dimens.RadiusXl))
         )
     }
 }
@@ -302,7 +296,7 @@ private fun LibraryContent(
                         .weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = NeonPrimaryContainer)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primaryContainer)
                 }
             }
             is SoundboardState.Success -> {

@@ -8,6 +8,9 @@ import dev.deadman.neondeck.data.repository.SoundRepositoryImpl
 import dev.deadman.neondeck.domain.repository.AudioPlayer
 import dev.deadman.neondeck.domain.repository.AudioTrimmer
 import dev.deadman.neondeck.domain.repository.SoundRepository
+import android.content.Context
+import dev.deadman.neondeck.data.repository.SettingsRepositoryImpl
+import dev.deadman.neondeck.domain.repository.SettingsRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -27,4 +30,10 @@ val dataModule = module {
     single<AudioPlayer> { AudioPlayerImpl(androidContext()) }
 
     single<AudioTrimmer> { AudioTrimmerImpl() }
+
+    single {
+        androidContext().getSharedPreferences("neondeck_prefs", Context.MODE_PRIVATE)
+    }
+
+    single<SettingsRepository> { SettingsRepositoryImpl(get()) }
 }

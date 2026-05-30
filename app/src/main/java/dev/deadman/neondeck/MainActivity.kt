@@ -5,11 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.deadman.neondeck.ui.settings.SettingsViewModel
 import dev.deadman.neondeck.ui.soundboard.AddSoundDialog
 import dev.deadman.neondeck.ui.soundboard.AddSoundViewModel
 import dev.deadman.neondeck.ui.soundboard.SoundboardScreen
@@ -22,7 +24,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NeonDeckTheme {
+            val settingsViewModel: SettingsViewModel = koinViewModel()
+            val themeMode by settingsViewModel.themeMode.collectAsState()
+
+            NeonDeckTheme(themeMode = themeMode) {
                 val viewModel: SoundboardViewModel = koinViewModel()
                 val addSoundViewModel: AddSoundViewModel = koinViewModel()
                 var showAddSoundDialog by remember { mutableStateOf(false) }

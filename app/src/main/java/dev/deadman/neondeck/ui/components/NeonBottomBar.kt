@@ -45,10 +45,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.deadman.neondeck.ui.theme.NeonOutlineVariant
-import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
-import dev.deadman.neondeck.ui.theme.NeonSurfaceContainer
-import dev.deadman.neondeck.ui.theme.NeonOnSurfaceVariant
 import kotlinx.coroutines.withTimeoutOrNull
 
 private data class BottomBarItem(
@@ -143,8 +139,8 @@ fun NeonBottomBar(
             .width(width)
             .height(height)
             .clip(RoundedCornerShape(cornerRadius))
-            .background(NeonSurfaceContainer)
-            .border(BorderStroke(1.dp, NeonOutlineVariant), RoundedCornerShape(cornerRadius))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(cornerRadius))
             .onGloballyPositioned { coordinates ->
                 containerWidth = coordinates.size.width
             }
@@ -199,7 +195,7 @@ fun NeonBottomBar(
         items.forEach { item ->
             val index = item.index
             val isSelected = activeTab == index
-            val tint = if (isSelected) NeonPrimaryContainer else NeonOnSurfaceVariant
+            val tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
 
             val xOffset = when (index) {
                 0 -> xOffset0

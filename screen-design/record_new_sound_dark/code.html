@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NeonDeck - Record</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#002020",
+                        "surface-bright": "#403355",
+                        "primary-fixed-dim": "#00dddd",
+                        "outline": "#839493",
+                        "primary-fixed": "#00fbfb",
+                        "error": "#ffb4ab",
+                        "inverse-surface": "#ecdcff",
+                        "surface-container-lowest": "#140727",
+                        "tertiary-fixed": "#e8ddff",
+                        "on-tertiary-fixed-variant": "#4d3a85",
+                        "background": "#190c2d",
+                        "tertiary-container": "#e8ddff",
+                        "on-tertiary-container": "#6b58a5",
+                        "on-primary-container": "#007070",
+                        "on-error": "#690005",
+                        "secondary-fixed-dim": "#d0bcff",
+                        "tertiary-fixed-dim": "#cebdff",
+                        "on-tertiary": "#36216d",
+                        "surface-dim": "#190c2d",
+                        "surface-container-high": "#302445",
+                        "surface": "#190c2d",
+                        "on-secondary-container": "#c2aef0",
+                        "outline-variant": "#3a4a49",
+                        "on-tertiary-fixed": "#200558",
+                        "surface-tint": "#00dddd",
+                        "on-background": "#ecdcff",
+                        "error-container": "#93000a",
+                        "tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#004f4f",
+                        "on-primary": "#003737",
+                        "on-error-container": "#ffdad6",
+                        "on-surface": "#ecdcff",
+                        "inverse-primary": "#006a6a",
+                        "inverse-on-surface": "#372a4c",
+                        "surface-container": "#26193a",
+                        "on-secondary-fixed": "#210f48",
+                        "primary": "#ffffff",
+                        "on-secondary-fixed-variant": "#4d3d76",
+                        "surface-variant": "#3c2e50",
+                        "secondary-container": "#503f79",
+                        "secondary-fixed": "#e9ddff",
+                        "on-surface-variant": "#b9cac9",
+                        "surface-container-low": "#211536",
+                        "primary-container": "#00fbfb",
+                        "secondary": "#d0bcff",
+                        "on-secondary": "#36265e",
+                        "surface-container-highest": "#3c2e50"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-md": "1rem",
+                        "stack-lg": "2rem",
+                        "grid-gutter": "0.75rem",
+                        "stack-sm": "0.5rem",
+                        "container-padding": "1.25rem"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Inter"],
+                        "pad-label": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "pad-label": ["13px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-lg": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .neon-border {
+            box-shadow: inset 0 0 8px rgba(0, 251, 251, 0.3), 0 0 8px rgba(0, 251, 251, 0.3);
+        }
+        .recording-glow {
+            box-shadow: 0 0 20px rgba(255, 180, 171, 0.6), inset 0 0 10px rgba(255, 180, 171, 0.4);
+            border-color: theme('colors.error');
+        }
+        .waveform-bar {
+            width: 4px;
+            background-color: theme('colors.primary-fixed');
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+        
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-lg antialiased selection:bg-primary-fixed selection:text-background min-h-screen flex flex-col pt-16 pb-20">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-container-padding h-16 bg-surface dark:bg-surface text-primary-fixed dark:text-primary-fixed border-b border-outline-variant flat no shadows font-headline-md text-headline-md">
+<button class="hover:text-primary-fixed transition-colors duration-200 opacity-80 scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<span class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-fixed">NEONDECK</span>
+<button class="hover:text-primary-fixed transition-colors duration-200 opacity-80 scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col px-container-padding pt-stack-lg relative overflow-y-auto no-scrollbar">
+<!-- Record Interface -->
+<div class="flex-1 flex flex-col items-center justify-center space-y-stack-lg max-w-md mx-auto w-full">
+<!-- Status Header -->
+<div class="text-center">
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-2">New Sound</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center justify-center gap-2" id="recording-status">
+<span class="w-2 h-2 rounded-full bg-outline-variant block" id="status-indicator"></span>
+                    Ready to record
+                </p>
+<div class="font-headline-md text-headline-md text-primary-fixed mt-4 font-mono tracking-widest hidden" id="recording-timer">00:00:00</div>
+</div>
+<!-- Big Record Button -->
+<div class="relative flex items-center justify-center w-64 h-64 mt-8 mb-4">
+<!-- Decorative Outer Rings -->
+<div class="absolute inset-0 border border-surface-container-highest rounded-[50%] animate-ping" style="animation-duration: 3s; animation-iteration-count: infinite; opacity: 0.2;"></div>
+<div class="absolute inset-4 border border-outline-variant rounded-[50%] opacity-30"></div>
+<!-- The Button -->
+<button class="w-32 h-32 rounded-[50%] bg-surface-container flex items-center justify-center border-2 border-primary-fixed neon-border transition-all duration-300 hover:bg-surface-container-highest active:scale-95 group focus:outline-none" id="record-btn">
+<span class="material-symbols-outlined text-[48px] text-primary-fixed transition-colors duration-300 group-hover:text-tertiary" data-icon="mic" id="mic-icon">mic</span>
+</button>
+</div>
+<!-- Waveform Visualizer (Simulated) -->
+<div class="w-full h-16 flex items-center justify-center gap-1 opacity-50 transition-opacity duration-300" id="waveform-container">
+<!-- Bars will be generated by JS -->
+</div>
+<!-- Sound Name Input -->
+<div class="w-full mt-stack-md relative group">
+<input class="w-full bg-transparent border-0 border-b-2 border-surface-variant focus:border-primary-fixed focus:ring-0 text-center font-headline-md text-headline-md text-on-surface placeholder-on-surface-variant transition-colors py-2 px-4" id="sound-name" placeholder="Name your sound..." type="text"/>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-surface-variant group-focus-within:text-primary-fixed transition-colors" data-icon="edit">edit</span>
+</div>
+<!-- Action Buttons -->
+<div class="w-full flex justify-between gap-stack-md mt-stack-lg">
+<button class="flex-1 py-3 px-4 rounded-lg bg-surface-container-high text-error font-pad-label text-pad-label hover:bg-surface-variant transition-colors flex items-center justify-center gap-2 border border-transparent">
+<span class="material-symbols-outlined text-[18px]" data-icon="delete">delete</span>
+                    Discard
+                </button>
+<button class="flex-1 py-3 px-4 rounded-lg bg-primary-fixed text-on-primary-fixed font-pad-label text-pad-label hover:opacity-90 transition-opacity flex items-center justify-center gap-2 font-bold opacity-50 cursor-not-allowed" disabled="" id="save-btn">
+<span class="material-symbols-outlined text-[18px]" data-icon="save">save</span>
+                    Save
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-container-padding pb-safe h-20 bg-surface-container dark:bg-surface-container text-primary-fixed dark:text-primary-fixed border-t border-outline-variant flat no shadows rounded-t-xl md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span class="font-pad-label text-pad-label mt-1">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-pad-label text-pad-label mt-1">Explore</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary-fixed border-t-2 border-primary-fixed pt-1 shadow-[0_-4px_12px_rgba(0,251,251,0.15)] hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="mic" style="font-variation-settings: 'FILL' 1;">mic</span>
+<span class="font-pad-label text-pad-label mt-1">Record</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-1 hover:bg-surface-container-highest transition-colors scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-pad-label text-pad-label mt-1">Settings</span>
+</a>
+</nav>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const recordBtn = document.getElementById('record-btn');
+            const micIcon = document.getElementById('mic-icon');
+            const statusIndicator = document.getElementById('status-indicator');
+            const recordingStatus = document.getElementById('recording-status');
+            const recordingTimer = document.getElementById('recordingTimer');
+            const timerDisplay = document.getElementById('recording-timer');
+            const saveBtn = document.getElementById('save-btn');
+            const waveformContainer = document.getElementById('waveform-container');
+            const soundNameInput = document.getElementById('sound-name');
+
+            let isRecording = false;
+            let timerInterval;
+            let seconds = 0;
+            let animationFrameId;
+
+            // Generate initial waveform bars
+            const numBars = 30;
+            for (let i = 0; i < numBars; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'waveform-bar h-1';
+                waveformContainer.appendChild(bar);
+            }
+            const bars = document.querySelectorAll('.waveform-bar');
+
+            // Simulate waveform activity
+            function animateWaveform() {
+                if (!isRecording) return;
+                
+                bars.forEach(bar => {
+                    const height = Math.random() * 60 + 4; // Random height between 4px and 64px
+                    bar.style.height = `${height}px`;
+                    // Change color to error when recording
+                    bar.style.backgroundColor = 'var(--tw-colors-error)';
+                });
+                
+                animationFrameId = setTimeout(animateWaveform, 100);
+            }
+
+            function resetWaveform() {
+                clearTimeout(animationFrameId);
+                bars.forEach(bar => {
+                    bar.style.height = '4px';
+                    bar.style.backgroundColor = 'var(--tw-colors-primary-fixed)';
+                });
+            }
+
+            function updateTimer() {
+                seconds++;
+                const hrs = Math.floor(seconds / 3600);
+                const mins = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                timerDisplay.textContent = 
+                    `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            recordBtn.addEventListener('click', () => {
+                isRecording = !isRecording;
+
+                if (isRecording) {
+                    // Start Recording State
+                    recordBtn.classList.remove('border-primary-fixed', 'neon-border');
+                    recordBtn.classList.add('recording-glow');
+                    micIcon.textContent = 'stop';
+                    micIcon.classList.remove('text-primary-fixed');
+                    micIcon.classList.add('text-error');
+                    
+                    statusIndicator.classList.remove('bg-outline-variant');
+                    statusIndicator.classList.add('bg-error', 'animate-pulse');
+                    recordingStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-error block animate-pulse"></span> Recording...`;
+                    
+                    timerDisplay.classList.remove('hidden');
+                    waveformContainer.classList.remove('opacity-50');
+                    waveformContainer.classList.add('opacity-100');
+
+                    seconds = 0;
+                    timerDisplay.textContent = '00:00:00';
+                    timerInterval = setInterval(updateTimer, 1000);
+                    animateWaveform();
+                    
+                    // Disable save while recording
+                    saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    saveBtn.disabled = true;
+
+                } else {
+                    // Stop Recording State
+                    recordBtn.classList.add('border-primary-fixed', 'neon-border');
+                    recordBtn.classList.remove('recording-glow');
+                    micIcon.textContent = 'mic';
+                    micIcon.classList.add('text-primary-fixed');
+                    micIcon.classList.remove('text-error');
+                    
+                    statusIndicator.classList.add('bg-outline-variant');
+                    statusIndicator.classList.remove('bg-error', 'animate-pulse');
+                    recordingStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-outline-variant block"></span> Ready to record`;
+                    
+                    clearInterval(timerInterval);
+                    resetWaveform();
+                    waveformContainer.classList.add('opacity-50');
+                    waveformContainer.classList.remove('opacity-100');
+
+                    // Enable save if sound name exists (basic validation)
+                    if(soundNameInput.value.trim() !== '') {
+                        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        saveBtn.disabled = false;
+                    }
+                }
+            });
+
+            // Input validation to enable save button
+            soundNameInput.addEventListener('input', () => {
+                if (!isRecording && soundNameInput.value.trim() !== '' && seconds > 0) {
+                    saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    saveBtn.disabled = false;
+                } else {
+                    saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    saveBtn.disabled = true;
+                }
+            });
+        });
+    </script>
+</body></html>
