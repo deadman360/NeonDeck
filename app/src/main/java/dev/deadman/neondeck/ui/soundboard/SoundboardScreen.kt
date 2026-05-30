@@ -64,7 +64,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.deadman.neondeck.domain.model.Sound
-import dev.deadman.neondeck.ui.components.NeonSidebar
+import dev.deadman.neondeck.ui.components.NeonBottomBar
 import dev.deadman.neondeck.ui.record.RecordScreen
 import dev.deadman.neondeck.ui.soundboard.components.SoundRow
 import dev.deadman.neondeck.ui.theme.Dimens
@@ -87,31 +87,16 @@ fun SoundboardScreen(
     val searchQuery by viewModel.searchQuery.collectAsState()
     var isSearching by remember { mutableStateOf(false) }
     var soundToDelete by remember { mutableStateOf<Sound?>(null) }
-    var activeTab by remember { mutableIntStateOf(0) } // 0: Library, 1: Explore, 2: Record, 3: Settings
-    var isSidebarExpanded by remember { mutableStateOf(false) }
+    var activeTab by remember { mutableIntStateOf(0) } // 0: Library, 1: Record, 2: Settings
 
     val focusManager = LocalFocusManager.current
 
-    Row(modifier = modifier.fillMaxSize().background(NeonBackground)) {
-        NeonSidebar(
-            activeTab = activeTab,
-            isExpanded = isSidebarExpanded,
-            onTabSelected = { activeTab = it }
-        )
+    Box(modifier = modifier.fillMaxSize().background(NeonBackground)) {
         Scaffold(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxSize(),
             containerColor = NeonBackground,
             topBar = {
                 TopAppBar(
-                    navigationIcon = {
-                        IconButton(onClick = { isSidebarExpanded = !isSidebarExpanded }) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Toggle Sidebar",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    },
                     title = {
                         if (isSearching) {
                             var isFocused by remember { mutableStateOf(false) }
@@ -199,7 +184,7 @@ fun SoundboardScreen(
                         containerColor = NeonPrimaryContainer,
                         contentColor = NeonBackground,
                         shape = RoundedCornerShape(Dimens.RadiusLg),
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        modifier = Modifier.padding(bottom = 80.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -224,12 +209,19 @@ fun SoundboardScreen(
                             onDeleteClick = { soundToDelete = it }
                         )
                     }
-                    1 -> Box(modifier = Modifier.fillMaxSize())
-                    2 -> RecordScreen()
-                    3 -> dev.deadman.neondeck.ui.settings.SettingsScreen()
+                    1 -> RecordScreen()
+                    2 -> dev.deadman.neondeck.ui.settings.SettingsScreen()
                 }
             }
         }
+
+        NeonBottomBar(
+            activeTab = activeTab,
+            onTabSelected = { activeTab = it },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp)
+        )
     }
 
     soundToDelete?.let { sound ->
