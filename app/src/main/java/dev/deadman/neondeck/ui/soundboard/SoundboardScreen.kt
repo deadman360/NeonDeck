@@ -266,7 +266,7 @@ fun SoundboardScreen(
                         onDeleteClick = { soundToDelete = it }
                     )
                 }
-                1 -> TabPlaceholder("Explore tab coming soon...")
+                1 -> dev.deadman.neondeck.ui.explore.ExploreScreen()
                 2 -> TabPlaceholder("Recording feature coming soon...")
                 3 -> TabPlaceholder("Settings coming soon...")
             }

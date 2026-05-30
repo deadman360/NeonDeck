@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NeonDeck - Explore</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* Neon-Noir Glow Utilities */
+        .neon-glow:active {
+            box-shadow: 0 0 12px 2px rgba(0, 251, 251, 0.4) inset, 0 0 8px 1px rgba(0, 251, 251, 0.2);
+            border-color: #00fbfb;
+            transition: all 0.1s ease-out;
+        }
+        
+        /* Hide scrollbar for clean horizontal scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error-container": "#ffdad6",
+                      "on-secondary-fixed": "#210f48",
+                      "on-tertiary-fixed-variant": "#4d3a85",
+                      "surface-dim": "#190c2d",
+                      "on-surface-variant": "#b9cac9",
+                      "surface-container-high": "#302445",
+                      "tertiary-fixed": "#e8ddff",
+                      "surface-tint": "#00dddd",
+                      "error": "#ffb4ab",
+                      "secondary-fixed": "#e9ddff",
+                      "primary-fixed-dim": "#00dddd",
+                      "surface-bright": "#403355",
+                      "surface-container-highest": "#3c2e50",
+                      "on-surface": "#ecdcff",
+                      "outline-variant": "#3a4a49",
+                      "tertiary": "#ffffff",
+                      "on-tertiary": "#36216d",
+                      "on-primary-fixed": "#002020",
+                      "on-secondary": "#36265e",
+                      "on-secondary-container": "#c2aef0",
+                      "surface-container-low": "#211536",
+                      "secondary-fixed-dim": "#d0bcff",
+                      "on-primary-fixed-variant": "#004f4f",
+                      "on-secondary-fixed-variant": "#4d3d76",
+                      "on-error": "#690005",
+                      "secondary-container": "#503f79",
+                      "background": "#190c2d",
+                      "on-tertiary-container": "#6b58a5",
+                      "on-primary-container": "#007070",
+                      "on-background": "#ecdcff",
+                      "primary-fixed": "#00fbfb",
+                      "secondary": "#d0bcff",
+                      "tertiary-container": "#e8ddff",
+                      "surface-variant": "#3c2e50",
+                      "inverse-on-surface": "#372a4c",
+                      "inverse-primary": "#006a6a",
+                      "tertiary-fixed-dim": "#cebdff",
+                      "primary-container": "#00fbfb",
+                      "surface": "#190c2d",
+                      "primary": "#ffffff",
+                      "surface-container-lowest": "#140727",
+                      "on-primary": "#003737",
+                      "inverse-surface": "#ecdcff",
+                      "on-tertiary-fixed": "#200558",
+                      "surface-container": "#26193a",
+                      "error-container": "#93000a",
+                      "outline": "#839493"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "grid-gutter": "0.75rem",
+                      "stack-sm": "0.5rem",
+                      "stack-lg": "2rem",
+                      "stack-md": "1rem",
+                      "container-padding": "1.25rem"
+              },
+              "fontFamily": {
+                      "body-sm": ["Inter"],
+                      "pad-label": ["Inter"],
+                      "label-caps": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "headline-lg": ["Inter"],
+                      "body-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "pad-label": ["13px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                      "headline-md": ["20px", {"lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "headline-lg": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased min-h-screen flex flex-col pt-16 pb-20">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface-dim font-headline-md text-headline-md fixed top-0 w-full z-50 flat no shadows flex items-center justify-between px-container-padding h-16 max-w-max-width mx-auto border-b border-outline-variant dark:border-outline">
+<button class="text-primary dark:text-primary-fixed-dim hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-70 p-2 -ml-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<div class="font-headline-md text-headline-md font-extrabold tracking-tighter text-primary dark:text-primary-fixed-dim select-none">
+            NEONDECK
+        </div>
+<button class="text-primary dark:text-primary-fixed-dim hover:text-primary transition-colors duration-200 cursor-pointer active:opacity-70 p-2 -mr-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-grow px-container-padding w-full max-w-4xl mx-auto flex flex-col gap-stack-lg mt-stack-md">
+<!-- Search Bar -->
+<section class="w-full">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-0 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary-container transition-colors pointer-events-none" data-icon="search">search</span>
+<input class="w-full bg-transparent border-0 border-b border-outline-variant focus:border-primary-container focus:ring-0 text-body-lg font-body-lg text-on-background placeholder-on-surface-variant py-3 pl-8 pr-4 transition-all outline-none" placeholder="Search sounds or creators" type="text"/>
+</div>
+</section>
+<!-- Featured Soundboards -->
+<section>
+<h2 class="font-headline-lg text-headline-lg text-on-background mb-stack-md">Featured Soundboards</h2>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-grid-gutter">
+<!-- Card 1 -->
+<article class="bg-surface-container-low rounded-xl overflow-hidden border border-transparent hover:border-surface-variant transition-colors group cursor-pointer flex flex-col">
+<div class="relative w-full aspect-square bg-surface-container-high overflow-hidden">
+<img alt="Featured soundboard thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-100" data-alt="A neon-lit synthesizer keyboard in a dark room. The keys are illuminated by intense cyan and deep purple LED lights, creating a moody, futuristic atmosphere typical of Synthwave aesthetics. The lighting is dramatic, casting sharp geometric shadows across the control panel. The overall mood is technological and energetic, perfect for a high-contrast dark UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUXmKGdvhLuqUupomUe2UEvDPiBrRhM10lusAjtBQmOrRVHVthABfLabgBLwAPBCwEzxmWx0vUrg7ZbRLG5KWIdLhwV256ETKD1uCY7yYF1GRrKvWT-K8OaalFCePC_szCF2TRWiq7mGwkNFiKHjwyegqf2PCqbxlFHKncsT7rZVWtkTUWErX7hg61Z-hNEh8DqdAZWEO7uRkz5DgX5RngdLIpSpWAX1B5vK8OW2mW-HYjU9aBwliCvOUdf240sPF6OnAoN2J_frw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col gap-1">
+<h3 class="font-headline-md text-headline-md text-on-background leading-tight truncate">Synthwave Essentials</h3>
+<p class="font-body-sm text-body-sm text-primary-container truncate">NeonKnights</p>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-low rounded-xl overflow-hidden border border-transparent hover:border-surface-variant transition-colors group cursor-pointer flex flex-col">
+<div class="relative w-full aspect-square bg-surface-container-high overflow-hidden">
+<img alt="Featured soundboard thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-100" data-alt="A macro shot of a retro arcade cabinet button glowing in the dark. The plastic button is slightly worn but vividly illuminated from within, surrounded by dark, textured metal. Subtle reflections of unseen arcade screens glint on the surface. The scene evokes nostalgia and 8-bit gaming culture within a high-contrast, moody environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDn2Yp02xxuJ4r1Fqz2GWwc-2uR6OjywrKLOdtLcKK5PfK3x9_JKxD_4XSkMBYoeROjN-gf0cRoMsORL3fXVCtIjWltwsKopUwrzSp6SN2qmmaETxcWAe7paSJq-LXk6hu_CdYLiABEapsfpncXrDMwmzqShSoFnPFNR83TdaioJMfWfO9y6eVwDKu457vd3eL8pM16z7q9UwQHOEjviAvttBGh4RTXJtIiEPhYZ2e8sKo7bObaik4Q3iKXC74dpXJ38SlCKdbdO3s"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col gap-1">
+<h3 class="font-headline-md text-headline-md text-on-background leading-tight truncate">8-Bit Arcade</h3>
+<p class="font-body-sm text-body-sm text-primary-container truncate">RetroDave</p>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-low rounded-xl overflow-hidden border border-transparent hover:border-surface-variant transition-colors group cursor-pointer flex flex-col">
+<div class="relative w-full aspect-square bg-surface-container-high overflow-hidden">
+<img alt="Featured soundboard thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-100" data-alt="An abstract visualization of sound waves rendered in glowing 3D geometric shapes. The waves peak and valley in vibrant cyan hues against an abyssal black background. The digital art piece feels like a visual representation of bass frequencies, fitting perfectly into a modern, minimalist dark UI theme. The lighting is sharp and isolated." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAA1Z4wwfOL3WRoLzQva1nmahB_IBh-3RUUjJM5JZpXbPwSdPrSvIkPbVIJsjyO1lePVyDpnSIaphwHI-mpWmkBA98NrVE5FEw_lsCHdkkeVEGilj9hlU11h1CAiT48GMM5mpGaIdo8FBn8uOGfVdsFEubMPjLerr7m9wpDmY-07AoQVXnMYYVdyYSGGUCedIjoJE7o1VJrCRB_Cp4036NWInOwBMCwqRQmTm9YM11XRVsZKEDxwgL4Hek4iT9lml6cjxlOhPSSw9w"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col gap-1">
+<h3 class="font-headline-md text-headline-md text-on-background leading-tight truncate">Heavy Bass Drops</h3>
+<p class="font-body-sm text-body-sm text-primary-container truncate">SubSonic</p>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="bg-surface-container-low rounded-xl overflow-hidden border border-transparent hover:border-surface-variant transition-colors group cursor-pointer flex flex-col">
+<div class="relative w-full aspect-square bg-surface-container-high overflow-hidden">
+<img alt="Featured soundboard thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-100" data-alt="A minimalist studio microphone silhouetted against a deep purple, dimly lit background. A single rim light catches the metallic mesh of the mic, creating a sense of professional audio recording space. The composition is clean, centered, and atmospheric, emphasizing technical precision and high-fidelity sound." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEv700VvaLpmTXLwM4bGV2qjjQEiQykcF4GlCn6OOujy4BG67iT6SbvT2VwW3uMaCLB0f4UtstHGPTHaNc01TNDWJNxNnVMl8cHbGedbOAYW5snd9L60s5g7BCZHzxeCvEdRJs0bdIqptZGYhjl9_GpeIOQhbOyZREpJYPJimITcf49NDe_peDg3IsbgX_DPLDr1xGwZYZjVSmIpN-2gXP3SVCDw7jqDKOpE9aQYcCWnDVdWYWukFWDvB0UsAfvDDcO2W3bs_1xjs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent"></div>
+</div>
+<div class="p-3 flex flex-col gap-1">
+<h3 class="font-headline-md text-headline-md text-on-background leading-tight truncate">Studio Vocals</h3>
+<p class="font-body-sm text-body-sm text-primary-container truncate">VoxMaster</p>
+</div>
+</article>
+</div>
+</section>
+<!-- Trending Sounds -->
+<section class="pb-stack-lg">
+<h2 class="font-headline-lg text-headline-lg text-on-background mb-stack-md flex items-center justify-between">
+                Trending Sounds
+                <button class="font-body-sm text-body-sm text-primary-container hover:text-primary transition-colors">View All</button>
+</h2>
+<div class="flex flex-col gap-2">
+<!-- List Item 1 -->
+<div class="flex items-center gap-4 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors group border border-transparent hover:border-surface-variant">
+<div class="w-12 h-12 rounded bg-surface-container-highest overflow-hidden flex-shrink-0 relative">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/20 to-transparent"></div>
+<span class="material-symbols-outlined text-on-surface-variant absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" data-icon="emoji_events">emoji_events</span>
+</div>
+<div class="flex-grow flex flex-col justify-center overflow-hidden">
+<h4 class="font-body-lg text-body-lg text-on-background truncate">Victory Fanfare</h4>
+<div class="flex gap-2 mt-1">
+<span class="px-2 py-0.5 rounded-full border border-outline-variant text-label-caps font-label-caps text-on-surface-variant whitespace-nowrap">GAMING</span>
+</div>
+</div>
+<button class="w-10 h-10 rounded-full border border-primary-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-on-primary-container transition-all flex-shrink-0 neon-glow" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('text-on-primary-container');">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+</div>
+<!-- List Item 2 -->
+<div class="flex items-center gap-4 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors group border border-transparent hover:border-surface-variant">
+<div class="w-12 h-12 rounded bg-surface-container-highest overflow-hidden flex-shrink-0 relative">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/20 to-transparent"></div>
+<span class="material-symbols-outlined text-on-surface-variant absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" data-icon="graphic_eq">graphic_eq</span>
+</div>
+<div class="flex-grow flex flex-col justify-center overflow-hidden">
+<h4 class="font-body-lg text-body-lg text-on-background truncate">Cinematic Bass Drop</h4>
+<div class="flex gap-2 mt-1">
+<span class="px-2 py-0.5 rounded-full border border-outline-variant text-label-caps font-label-caps text-on-surface-variant whitespace-nowrap">SFX</span>
+<span class="px-2 py-0.5 rounded-full border border-outline-variant text-label-caps font-label-caps text-on-surface-variant whitespace-nowrap">HEAVY</span>
+</div>
+</div>
+<button class="w-10 h-10 rounded-full border border-primary-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-on-primary-container transition-all flex-shrink-0 neon-glow" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('text-on-primary-container');">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+</div>
+<!-- List Item 3 -->
+<div class="flex items-center gap-4 p-2 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors group border border-transparent hover:border-surface-variant">
+<div class="w-12 h-12 rounded bg-surface-container-highest overflow-hidden flex-shrink-0 relative">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/20 to-transparent"></div>
+<span class="material-symbols-outlined text-on-surface-variant absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" data-icon="sports_esports">sports_esports</span>
+</div>
+<div class="flex-grow flex flex-col justify-center overflow-hidden">
+<h4 class="font-body-lg text-body-lg text-on-background truncate">Retro Jump</h4>
+<div class="flex gap-2 mt-1">
+<span class="px-2 py-0.5 rounded-full border border-outline-variant text-label-caps font-label-caps text-on-surface-variant whitespace-nowrap">ARCADE</span>
+</div>
+</div>
+<button class="w-10 h-10 rounded-full border border-primary-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-on-primary-container transition-all flex-shrink-0 neon-glow" onclick="this.classList.toggle('bg-primary-container'); this.classList.toggle('text-on-primary-container');">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center py-2 px-margin-mobile bg-surface dark:bg-inverse-surface border-t border-outline-variant dark:border-outline z-50 flat no shadows font-label-md text-label-md">
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-primary-container/20 transition-all active:scale-95 w-16 h-12 rounded-lg">
+<span class="material-symbols-outlined mb-1" data-icon="library_music">library_music</span>
+<span class="text-[10px]">Library</span>
+</button>
+<!-- Active Tab -->
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim font-bold hover:bg-primary-container/20 transition-all active:scale-95 w-16 h-12 rounded-lg">
+<span class="material-symbols-outlined mb-1" data-icon="explore" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="text-[10px]">Explore</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-primary-container/20 transition-all active:scale-95 w-16 h-12 rounded-lg">
+<span class="material-symbols-outlined mb-1" data-icon="mic">mic</span>
+<span class="text-[10px]">Record</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-primary-container/20 transition-all active:scale-95 w-16 h-12 rounded-lg">
+<span class="material-symbols-outlined mb-1" data-icon="settings">settings</span>
+<span class="text-[10px]">Settings</span>
+</button>
+</nav>
+</body></html>
