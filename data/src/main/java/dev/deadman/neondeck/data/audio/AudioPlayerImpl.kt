@@ -39,6 +39,8 @@ class AudioPlayerImpl(
     private var soundPoolPlayJob: Job? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Main + Job())
 
+    private var activeStreamId: Int? = null
+
     override suspend fun play(sound: Sound) {
         stop()
 
@@ -96,6 +98,7 @@ class AudioPlayerImpl(
 
     private fun playSoundPoolSample(sampleId: Int, sound: Sound) {
         val streamId = soundPool.play(sampleId, 1.0f, 1.0f, 1, 0, 1.0f)
+        activeStreamId = streamId
         
         soundPoolPlayJob?.cancel()
         soundPoolPlayJob = coroutineScope.launch {
@@ -104,6 +107,9 @@ class AudioPlayerImpl(
             if (_playingSoundId.value == sound.id) {
                 _playingSoundId.value = null
                 soundPool.stop(streamId)
+                if (activeStreamId == streamId) {
+                    activeStreamId = null
+                }
             }
         }
     }
@@ -111,6 +117,11 @@ class AudioPlayerImpl(
     override suspend fun stop() {
         soundPoolPlayJob?.cancel()
         soundPoolPlayJob = null
+
+        activeStreamId?.let {
+            soundPool.stop(it)
+            activeStreamId = null
+        }
 
         mediaPlayer?.let {
             try {

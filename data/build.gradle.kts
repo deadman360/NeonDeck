@@ -43,3 +43,10 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.android)
 }
+
+dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+}
