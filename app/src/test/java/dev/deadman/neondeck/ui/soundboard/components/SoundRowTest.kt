@@ -5,7 +5,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertDoesNotExist
 import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.ui.theme.NeonDeckTheme
 import org.junit.Rule
