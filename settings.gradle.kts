@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "NeonDeck"
 include(":app")
+include(":domain")
+include(":data")
