@@ -91,11 +91,11 @@ class SoundRowTest {
 
         composeTestRule.onNodeWithText("Laser Blast").assertExists()
         composeTestRule.onNodeWithText("1:05 • wav").assertExists()
-        composeTestRule.onNodeWithContentDescription("Play").assertExists()
+        composeTestRule.onNodeWithContentDescription("Play").assertDoesNotExist()
     }
 
     @Test
-    fun soundRow_clickPlayToggle_callsCallback() {
+    fun soundRow_clickCard_callsPlayToggleCallback() {
         val sound = Sound(
             id = 1,
             title = "Laser Blast",
@@ -116,12 +116,13 @@ class SoundRowTest {
             }
         }
 
-        composeTestRule.onNodeWithContentDescription("Play").performClick()
+        // Click the card (via its text node)
+        composeTestRule.onNodeWithText("Laser Blast").performClick()
         assertTrue(toggleCalled)
     }
 
     @Test
-    fun soundRow_isPlayingTrue_showsPlayingStateWithStaticIcon() {
+    fun soundRow_isPlayingTrue_showsPlayingState() {
         val sound = Sound(
             id = 1,
             title = "Laser Blast",
@@ -141,8 +142,8 @@ class SoundRowTest {
             }
         }
 
-        // Icon should still be PlayArrow (static icon, no changing to Pause)
-        composeTestRule.onNodeWithContentDescription("Play").assertExists()
+        // Play icon should not exist
+        composeTestRule.onNodeWithContentDescription("Play").assertDoesNotExist()
 
         // When playing, it should show "Playing..." text and the playing indicator
         composeTestRule.onNodeWithText("Playing...").assertExists()
