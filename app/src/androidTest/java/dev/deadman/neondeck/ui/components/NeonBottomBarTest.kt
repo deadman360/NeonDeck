@@ -12,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.compose.ui.unit.dp
 
 @RunWith(AndroidJUnit4::class)
 class NeonBottomBarTest {
@@ -98,5 +99,38 @@ class NeonBottomBarTest {
 
         // Verify that the menu has collapsed and labels are gone
         composeTestRule.onNodeWithText("Library").assertDoesNotExist()
+    }
+
+    @Test
+    fun neonBottomBar_dragGesture_selectsCorrectTabs() {
+        val selectedTabs = mutableListOf<Int>()
+        composeTestRule.setContent {
+            NeonBottomBar(
+                activeTab = 0,
+                onTabSelected = { selectedTabs.add(it) }
+            )
+        }
+
+        composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
+            down(center)
+            advanceEventTime(500)
+            
+            // Settings target: y = 138.dp from top
+            moveTo(androidx.compose.ui.geometry.Offset(centerX, 138.dp.toPx()))
+            advanceEventTime(100)
+            
+            // Record target: y = 90.dp from top
+            moveTo(androidx.compose.ui.geometry.Offset(centerX, 90.dp.toPx()))
+            advanceEventTime(100)
+
+            // Library target: y = 42.dp from top
+            moveTo(androidx.compose.ui.geometry.Offset(centerX, 42.dp.toPx()))
+            advanceEventTime(100)
+
+            up()
+        }
+
+        composeTestRule.waitForIdle()
+        assertEquals(listOf(2, 1, 0), selectedTabs)
     }
 }

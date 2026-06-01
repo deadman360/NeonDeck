@@ -164,16 +164,26 @@ fun NeonBottomBar(
                             }
                             val change = event.changes.firstOrNull()
                             if (change != null) {
-                                val currentY = change.position.y
-                                val heightPx = size.height
-                                if (heightPx > 0) {
-                                    // Divide container height into 3 vertical selection segments
-                                    val segment = heightPx / 3f
-                                    val index = (currentY / segment).toInt().coerceIn(0, 2)
-                                    if (index != currentTab) {
-                                        currentTab = index
-                                        onTabSelected(index)
-                                    }
+                                val fingerDistPx = size.height - change.position.y
+                                val libraryTargetPx = 138.dp.toPx()
+                                val recordTargetPx = 90.dp.toPx()
+                                val settingsTargetPx = 42.dp.toPx()
+
+                                val distToLibrary = kotlin.math.abs(fingerDistPx - libraryTargetPx)
+                                val distToRecord = kotlin.math.abs(fingerDistPx - recordTargetPx)
+                                val distToSettings = kotlin.math.abs(fingerDistPx - settingsTargetPx)
+
+                                val index = if (distToLibrary < distToRecord && distToLibrary < distToSettings) {
+                                    0
+                                } else if (distToRecord < distToSettings) {
+                                    1
+                                } else {
+                                    2
+                                }
+
+                                if (index != currentTab) {
+                                    currentTab = index
+                                    onTabSelected(index)
                                 }
                                 change.consume()
                             }
