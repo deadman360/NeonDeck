@@ -13,7 +13,8 @@ data class SoundRoomEntity(
     val fileFormat: String,
     val filePath: String,
     val trimStart: Float = 0f,
-    val trimEnd: Float? = null
+    val trimEnd: Float? = null,
+    val imagePath: String? = null
 ) {
     fun toDomain(): Sound {
         return Sound(
@@ -24,7 +25,8 @@ data class SoundRoomEntity(
             filePath = filePath,
             isPlaying = false,
             trimStart = trimStart,
-            trimEnd = trimEnd
+            trimEnd = trimEnd,
+            imagePath = imagePath
         )
     }
 
@@ -37,7 +39,8 @@ data class SoundRoomEntity(
                 fileFormat = sound.fileFormat,
                 filePath = sound.filePath,
                 trimStart = sound.trimStart,
-                trimEnd = sound.trimEnd
+                trimEnd = sound.trimEnd,
+                imagePath = sound.imagePath
             )
         }
     }

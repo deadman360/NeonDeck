@@ -317,7 +317,7 @@ fun AddSoundDialog(
                             (state as AddSoundState.AudioLoaded).title.isNotBlank()
 
                     TextButton(
-                        onClick = { viewModel.saveSound(context, onComplete = onDismiss) },
+                        onClick = { viewModel.saveSound(context, selectedImageUri, onComplete = onDismiss) },
                         enabled = isSaveEnabled,
                         modifier = Modifier
                             .clip(RoundedCornerShape(Dimens.RadiusDefault))

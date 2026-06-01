@@ -10,6 +10,7 @@ import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.domain.repository.AudioTrimmer
 import dev.deadman.neondeck.domain.usecase.AddSoundUseCase
 import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ import java.util.UUID
 class AddSoundViewModel(
     private val addSoundUseCase: AddSoundUseCase,
     private val trimAudioUseCase: TrimAudioUseCase,
-    private val audioTrimmer: AudioTrimmer
+    private val audioTrimmer: AudioTrimmer,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<AddSoundState>(AddSoundState.Idle)
@@ -72,12 +74,12 @@ class AddSoundViewModel(
         }
     }
 
-    fun saveSound(context: Context, onComplete: () -> Unit) {
+    fun saveSound(context: Context, imageUri: Uri?, onComplete: () -> Unit) {
         val currentState = _state.value as? AddSoundState.AudioLoaded ?: return
         viewModelScope.launch {
             _state.value = AddSoundState.Saving
             try {
-                withContext(Dispatchers.IO) {
+                withContext(ioDispatcher) {
                     val finalFileName = "trimmed_${UUID.randomUUID()}.wav"
                     val finalFile = File(context.filesDir, finalFileName)
 
@@ -91,6 +93,20 @@ class AddSoundViewModel(
                         endMs = endMs
                     )
 
+                    val imagesDir = File(context.filesDir, "images")
+                    if (!imagesDir.exists()) {
+                        imagesDir.mkdirs()
+                    }
+                    val imagePath = imageUri?.let { uri ->
+                        val targetFile = File(imagesDir, "thumb_${UUID.randomUUID()}.jpg")
+                        context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                            FileOutputStream(targetFile).use { outputStream ->
+                                inputStream.copyTo(outputStream)
+                            }
+                        }
+                        targetFile.absolutePath
+                    }
+
                     val finalDuration = (endMs - startMs) / 1000f
                     val newSound = Sound(
                         title = currentState.title.ifBlank { "Untitled Sound" },
@@ -98,7 +114,8 @@ class AddSoundViewModel(
                         fileFormat = "WAV",
                         filePath = finalFile.absolutePath,
                         trimStart = 0f,
-                        trimEnd = finalDuration
+                        trimEnd = finalDuration,
+                        imagePath = imagePath
                     )
                     addSoundUseCase(newSound)
 
@@ -117,7 +134,7 @@ class AddSoundViewModel(
         }
     }
 
-    private suspend fun resolveAudioUri(context: Context, uri: Uri): ResolvedAudio? = withContext(Dispatchers.IO) {
+    private suspend fun resolveAudioUri(context: Context, uri: Uri): ResolvedAudio? = withContext(ioDispatcher) {
         var fileName = "imported_audio.wav"
         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)

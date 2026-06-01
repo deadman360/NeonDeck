@@ -48,6 +48,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.deadman.neondeck.domain.model.Sound
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import android.graphics.BitmapFactory
+import java.io.File
 import dev.deadman.neondeck.ui.theme.Dimens
 import dev.deadman.neondeck.ui.theme.NeonOutlineVariant
 import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
@@ -65,6 +70,22 @@ fun SoundRow(
     val isPlaying = sound.isPlaying
     var showMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    val imageBitmap = remember(sound.imagePath) {
+        sound.imagePath?.let { path ->
+            val file = File(path)
+            if (file.exists()) {
+                try {
+                    BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    null
+                }
+            } else {
+                null
+            }
+        }
+    }
 
     val borderStroke = if (isPlaying) {
         BorderStroke(1.dp, NeonPrimaryContainer)
@@ -137,12 +158,21 @@ fun SoundRow(
                 )
             }
 
-            Icon(
-                imageVector = Icons.Default.MusicNote,
-                contentDescription = "Sound Thumbnail Placeholder",
-                tint = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(32.dp)
-            )
+            if (imageBitmap != null) {
+                Image(
+                    bitmap = imageBitmap,
+                    contentDescription = "Sound Thumbnail",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.MusicNote,
+                    contentDescription = "Sound Thumbnail Placeholder",
+                    tint = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(Dimens.StackMd))
