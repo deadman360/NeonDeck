@@ -29,23 +29,23 @@ private val NeonNoirColorScheme = darkColorScheme(
 )
 
 private val NeonLightColorScheme = lightColorScheme(
-    primary = Color(0xFF6750A4),
+    primary = Color(0xFF5E00F5),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFEADDFF),
-    onPrimaryContainer = Color(0xFF21005D),
-    secondary = Color(0xFF625B71),
+    primaryContainer = Color(0xFF00B3B3),
+    onPrimaryContainer = Color(0xFF002020),
+    secondary = Color(0xFFE60067),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE8DEF8),
-    onSecondaryContainer = Color(0xFF1D192B),
-    background = Color(0xFFFFFFFF),
-    onBackground = Color(0xFF1D1B20),
-    surface = Color(0xFFFEF7FF),
-    onSurface = Color(0xFF1D1B20),
-    surfaceVariant = Color(0xFFE7E0EC),
-    onSurfaceVariant = Color(0xFF49454F),
-    outline = Color(0xFF79747E),
-    outlineVariant = Color(0xFFCAC4D0),
-    error = Color(0xFFB3261E),
+    secondaryContainer = Color(0xFFFFE3EE),
+    onSecondaryContainer = Color(0xFF3D001B),
+    background = Color(0xFFF6F5F9),
+    onBackground = Color(0xFF190C2D),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF190C2D),
+    surfaceVariant = Color(0xFFEEEAF4),
+    onSurfaceVariant = Color(0xFF5D5768),
+    outline = Color(0xFFB0A8BE),
+    outlineVariant = Color(0xFFE5DEEE),
+    error = Color(0xFFBA1A1A),
     onError = Color(0xFFFFFFFF)
 )
 
