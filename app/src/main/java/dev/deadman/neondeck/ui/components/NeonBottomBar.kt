@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +62,8 @@ fun NeonBottomBar(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var containerWidth by remember { mutableIntStateOf(0) }
+    val latestActiveTab by rememberUpdatedState(activeTab)
+    val latestOnTabSelected by rememberUpdatedState(onTabSelected)
 
     // Outer container animations
     val height by animateDpAsState(
@@ -144,7 +147,7 @@ fun NeonBottomBar(
             .onGloballyPositioned { coordinates ->
                 containerWidth = coordinates.size.width
             }
-            .pointerInput(activeTab) {
+            .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     val upOrCancel = withTimeoutOrNull(400) {
@@ -153,7 +156,7 @@ fun NeonBottomBar(
                     if (upOrCancel == null) {
                         // Long press gesture: expand the menu
                         isExpanded = true
-                        var currentTab = activeTab
+                        var currentTab = latestActiveTab
 
                         // Continuously track dragging movements to select items (Apple liquid-glass slide select)
                         while (true) {
@@ -183,7 +186,7 @@ fun NeonBottomBar(
 
                                 if (index != currentTab) {
                                     currentTab = index
-                                    onTabSelected(index)
+                                    latestOnTabSelected(index)
                                 }
                                 change.consume()
                             }
@@ -195,7 +198,7 @@ fun NeonBottomBar(
                         if (containerWidth > 0) {
                             val itemWidthPx = containerWidth / 3f
                             val tappedIndex = (tapX / itemWidthPx).toInt().coerceIn(0, 2)
-                            onTabSelected(tappedIndex)
+                            latestOnTabSelected(tappedIndex)
                         }
                     }
                 }

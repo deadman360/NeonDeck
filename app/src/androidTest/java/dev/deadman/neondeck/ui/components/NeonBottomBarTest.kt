@@ -13,6 +13,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 @RunWith(AndroidJUnit4::class)
 class NeonBottomBarTest {
@@ -132,5 +135,52 @@ class NeonBottomBarTest {
 
         composeTestRule.waitForIdle()
         assertEquals(listOf(2, 1, 0), selectedTabs)
+    }
+
+    @Test
+    fun neonBottomBar_dragGesture_collapsesAfterSelection() {
+        var activeTab by mutableStateOf(0)
+        composeTestRule.setContent {
+            NeonBottomBar(
+                activeTab = activeTab,
+                onTabSelected = { activeTab = it }
+            )
+        }
+
+        // Initially resting state (not expanded), labels don't exist
+        composeTestRule.onNodeWithText("Library").assertDoesNotExist()
+
+        // Use manual clock control to inspect expanded state before release
+        composeTestRule.mainClock.autoAdvance = false
+
+        composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
+            down(center)
+        }
+        
+        composeTestRule.mainClock.advanceTimeBy(500)
+        composeTestRule.waitForIdle()
+
+        // Verify it expanded and vertical labels exist
+        composeTestRule.onNodeWithText("Library").assertExists()
+
+        // Drag finger downwards to Settings (dist to bottom = 42.dp, meaning y is around 138.dp from top)
+        composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
+            moveTo(androidx.compose.ui.geometry.Offset(centerX, 138.dp.toPx()))
+        }
+        composeTestRule.waitForIdle()
+        
+        // Assert that the active tab became 2
+        assertEquals(2, activeTab)
+
+        // Release finger
+        composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
+            up()
+        }
+
+        composeTestRule.mainClock.advanceTimeBy(500)
+        composeTestRule.waitForIdle()
+
+        // Assert it collapsed back to resting state and labels are gone
+        composeTestRule.onNodeWithText("Library").assertDoesNotExist()
     }
 }
