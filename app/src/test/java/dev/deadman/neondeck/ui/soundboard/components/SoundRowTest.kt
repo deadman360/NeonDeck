@@ -151,4 +151,41 @@ class SoundRowTest {
         // It shouldn't show duration metadata text anymore when playing
         composeTestRule.onNodeWithText("1:05 • wav").assertDoesNotExist()
     }
+
+    @Test
+    fun soundRow_withImagePath_loadsAndRendersImage() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dummyImageFile = java.io.File(context.cacheDir, "test_thumb.jpg")
+        dummyImageFile.createNewFile()
+        
+        val bitmap = android.graphics.Bitmap.createBitmap(10, 10, android.graphics.Bitmap.Config.ARGB_8888)
+        java.io.FileOutputStream(dummyImageFile).use { out ->
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 100, out)
+        }
+
+        val sound = Sound(
+            id = 1,
+            title = "Test Sound Image",
+            duration = 10.5f,
+            fileFormat = "mp3",
+            filePath = "/path/to/dummy.mp3",
+            isPlaying = false,
+            imagePath = dummyImageFile.absolutePath
+        )
+
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                SoundRow(
+                    sound = sound,
+                    onPlayToggle = {},
+                    onDelete = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Sound Thumbnail").assertExists()
+        composeTestRule.onNodeWithContentDescription("Sound Thumbnail Placeholder").assertDoesNotExist()
+
+        dummyImageFile.delete()
+    }
 }

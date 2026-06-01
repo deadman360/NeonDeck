@@ -23,7 +23,9 @@ val dataModule = module {
             androidContext(),
             SoundDatabase::class.java,
             "neondeck_database"
-        ).build()
+        )
+        .fallbackToDestructiveMigration()
+        .build()
     }
 
     single { get<SoundDatabase>().soundDao }

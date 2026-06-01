@@ -8,7 +8,8 @@ data class Sound(
     val filePath: String,
     val isPlaying: Boolean = false,
     val trimStart: Float = 0f,
-    val trimEnd: Float? = null
+    val trimEnd: Float? = null,
+    val imagePath: String? = null
 ) {
     val displayDuration: Float
         get() = (trimEnd ?: duration) - trimStart
