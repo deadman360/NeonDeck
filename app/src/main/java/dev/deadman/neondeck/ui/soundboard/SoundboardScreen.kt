@@ -47,9 +47,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import dev.deadman.neondeck.R
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -109,11 +109,39 @@ fun SoundboardScreen(
             topBar = {
                 CenterAlignedTopAppBar(
                     title = {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo),
-                            contentDescription = "NeonDeck Logo",
-                            modifier = Modifier.height(48.dp)
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = "NEON",
+                                style = TextStyle(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color(0xFF00FBFB),
+                                    letterSpacing = 4.sp,
+                                    shadow = Shadow(
+                                        color = Color(0xFF00FBFB).copy(alpha = 0.8f),
+                                        offset = Offset(0f, 0f),
+                                        blurRadius = 12f
+                                    )
+                                )
+                            )
+                            Text(
+                                text = "DECK",
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFD0BCFF),
+                                    letterSpacing = 6.sp,
+                                    shadow = Shadow(
+                                        color = Color(0xFFD0BCFF).copy(alpha = 0.8f),
+                                        offset = Offset(0f, 0f),
+                                        blurRadius = 12f
+                                    )
+                                )
+                            )
+                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background,
