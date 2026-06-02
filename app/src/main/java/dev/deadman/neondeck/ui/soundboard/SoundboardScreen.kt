@@ -44,8 +44,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import dev.deadman.neondeck.R
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -86,7 +90,6 @@ fun SoundboardScreen(
     val recordViewModel: RecordViewModel = koinViewModel()
     val state by viewModel.state.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
-    var isSearching by remember { mutableStateOf(false) }
     var soundToDelete by remember { mutableStateOf<Sound?>(null) }
     var activeTab by remember { mutableIntStateOf(0) } // 0: Library, 1: Record, 2: Settings
 
@@ -104,79 +107,13 @@ fun SoundboardScreen(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                TopAppBar(
+                CenterAlignedTopAppBar(
                     title = {
-                        if (isSearching) {
-                            var isFocused by remember { mutableStateOf(false) }
-                            val bottomBorderColor = if (isFocused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outline
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(end = 16.dp)
-                                    .drawBehindBorderBottom(bottomBorderColor, 1.dp)
-                                    .padding(vertical = 8.dp)
-                            ) {
-                                if (searchQuery.isEmpty()) {
-                                    Text(
-                                        text = "Search sounds...",
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                        )
-                                    )
-                                }
-                                BasicTextField(
-                                    value = searchQuery,
-                                    onValueChange = { viewModel.onSearchQueryChanged(it) },
-                                    textStyle = LocalTextStyle.current.copy(
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 16.sp
-                                    ),
-                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primaryContainer),
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(
-                                        imeAction = ImeAction.Search
-                                    ),
-                                    keyboardActions = KeyboardActions(
-                                        onSearch = { focusManager.clearFocus() }
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .onFocusChanged { isFocused = it.isFocused }
-                                )
-                            }
-                        } else {
-                            Text(
-                                text = "NEONDECK",
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    letterSpacing = 0.1.sp
-                                )
-                            )
-                        }
-                    },
-                    actions = {
-                        if (isSearching) {
-                            IconButton(onClick = {
-                                isSearching = false
-                                viewModel.onSearchQueryChanged("")
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Close Search",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            IconButton(onClick = { isSearching = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.Search,
-                                    contentDescription = "Search",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_logo),
+                            contentDescription = "NeonDeck Logo",
+                            modifier = Modifier.height(48.dp)
+                        )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background,
