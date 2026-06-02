@@ -195,7 +195,7 @@ class SoundCardTest {
         dummyImageFile.delete()
     }
     @Test
-    fun soundRow_displaysMoreOptionsAndTriggersTrim() {
+    fun soundCard_displaysMoreOptionsAndTriggersTrim() {
         var trimClicked = false
         val dummySound = Sound(
             id = 1,
@@ -208,7 +208,7 @@ class SoundCardTest {
 
         composeTestRule.setContent {
             NeonDeckTheme {
-                SoundRow(
+                SoundCard(
                     sound = dummySound,
                     onPlayToggle = {},
                     onDelete = {},
