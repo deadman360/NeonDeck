@@ -12,5 +12,5 @@ val appModule = module {
     viewModel { SoundboardViewModel(get(), get(), get()) }
     viewModel { AddSoundViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get()) }
-    viewModel { RecordViewModel(get(), get(), androidContext().cacheDir, androidContext().filesDir) }
+    viewModel { RecordViewModel(get(), get(), get(), get(), androidContext().cacheDir, androidContext().filesDir) }
 }
