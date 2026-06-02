@@ -9,7 +9,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
-    viewModel { SoundboardViewModel(get(), get(), get()) }
+    viewModel { SoundboardViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { AddSoundViewModel(get(), get(), get()) }
     viewModel { SettingsViewModel(get()) }
     viewModel { RecordViewModel(get(), get(), get(), get(), androidContext().cacheDir, androidContext().filesDir) }

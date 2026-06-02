@@ -49,7 +49,11 @@ def call_mcp(method, params):
                 sys.exit(1)
             content = res_data.get("result", {}).get("content", [])
             if content and "text" in content[0]:
-                return json.loads(content[0]["text"])
+                text = content[0]["text"]
+                try:
+                    return json.loads(text)
+                except ValueError:
+                    return text
             return res_data.get("result", {})
     except urllib.error.HTTPError as e:
         print(f"HTTP Error {e.code}: {e.read().decode('utf-8')}", file=sys.stderr)

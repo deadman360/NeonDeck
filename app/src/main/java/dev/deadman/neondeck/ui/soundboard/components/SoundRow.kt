@@ -64,6 +64,7 @@ fun SoundRow(
     sound: Sound,
     onPlayToggle: () -> Unit,
     onDelete: () -> Unit,
+    onTrim: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPlaying = sound.isPlaying
@@ -258,7 +259,7 @@ fun SoundRow(
                         text = { Text("Trim") },
                         onClick = {
                             showMenu = false
-                            Toast.makeText(context, "Coming Soon", Toast.LENGTH_SHORT).show()
+                            onTrim()
                         },
                         leadingIcon = {
                             Icon(Icons.Default.ContentCut, contentDescription = null)

@@ -68,6 +68,7 @@ import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.ui.components.NeonBottomBar
 import dev.deadman.neondeck.ui.record.RecordScreen
 import dev.deadman.neondeck.ui.soundboard.components.SoundRow
+import dev.deadman.neondeck.ui.soundboard.components.TrimSoundDialog
 import dev.deadman.neondeck.ui.theme.Dimens
 // Theme imports removed
 
@@ -87,6 +88,13 @@ fun SoundboardScreen(
     var isSearching by remember { mutableStateOf(false) }
     var soundToDelete by remember { mutableStateOf<Sound?>(null) }
     var activeTab by remember { mutableIntStateOf(0) } // 0: Library, 1: Record, 2: Settings
+
+    val soundBeingTrimmed by viewModel.soundBeingTrimmed.collectAsState()
+    val isDecodingWaveform by viewModel.isDecodingWaveform.collectAsState()
+    val trimAmplitudes by viewModel.trimAmplitudes.collectAsState()
+    val trimStart by viewModel.trimStart.collectAsState()
+    val trimEnd by viewModel.trimEnd.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val focusManager = LocalFocusManager.current
 
@@ -205,7 +213,8 @@ fun SoundboardScreen(
                         LibraryContent(
                             state = state,
                             onPlayToggle = { viewModel.togglePlay(it) },
-                            onDeleteClick = { soundToDelete = it }
+                            onDeleteClick = { soundToDelete = it },
+                            onTrimClick = { viewModel.startTrimming(it) }
                         )
                     }
                     1 -> RecordScreen(viewModel = recordViewModel)
@@ -271,13 +280,27 @@ fun SoundboardScreen(
             modifier = Modifier.border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(Dimens.RadiusXl))
         )
     }
+
+    soundBeingTrimmed?.let { sound ->
+        TrimSoundDialog(
+            sound = sound,
+            isDecodingWaveform = isDecodingWaveform,
+            trimAmplitudes = trimAmplitudes,
+            trimStart = trimStart,
+            trimEnd = trimEnd,
+            onTrimChanged = { start, end -> viewModel.updateTrim(start, end) },
+            onSave = { viewModel.saveTrim(context) },
+            onCancel = { viewModel.cancelTrimming() }
+        )
+    }
 }
 
 @Composable
 private fun LibraryContent(
     state: SoundboardState,
     onPlayToggle: (Sound) -> Unit,
-    onDeleteClick: (Sound) -> Unit
+    onDeleteClick: (Sound) -> Unit,
+    onTrimClick: (Sound) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -332,7 +355,8 @@ private fun LibraryContent(
                             SoundRow(
                                 sound = sound,
                                 onPlayToggle = { onPlayToggle(sound) },
-                                onDelete = { onDeleteClick(sound) }
+                                onDelete = { onDeleteClick(sound) },
+                                onTrim = { onTrimClick(sound) }
                             )
                         }
                     }
