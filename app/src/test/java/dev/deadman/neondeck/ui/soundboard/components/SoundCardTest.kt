@@ -18,7 +18,7 @@ import org.koin.core.context.stopKoin
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], instrumentedPackages = ["androidx.loader.content"])
-class SoundRowTest {
+class SoundCardTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
@@ -31,7 +31,7 @@ class SoundRowTest {
     // --- Card Options Menu Tests ---
 
     @Test
-    fun soundRow_displaysMoreOptionsAndTriggersDelete() {
+    fun soundCard_displaysMoreOptionsAndTriggersDelete() {
         var deleteClicked = false
         val dummySound = Sound(
             id = 1,
@@ -44,7 +44,7 @@ class SoundRowTest {
 
         composeTestRule.setContent {
             NeonDeckTheme {
-                SoundRow(
+                SoundCard(
                     sound = dummySound,
                     onPlayToggle = {},
                     onDelete = { deleteClicked = true }
@@ -69,7 +69,7 @@ class SoundRowTest {
     // --- Player Visuals Tests ---
 
     @Test
-    fun soundRow_showsTitleAndDuration() {
+    fun soundCard_showsTitleAndDuration() {
         val sound = Sound(
             id = 1,
             title = "Laser Blast",
@@ -81,7 +81,7 @@ class SoundRowTest {
 
         composeTestRule.setContent {
             NeonDeckTheme {
-                SoundRow(
+                SoundCard(
                     sound = sound,
                     onPlayToggle = {},
                     onDelete = {}
@@ -95,7 +95,7 @@ class SoundRowTest {
     }
 
     @Test
-    fun soundRow_clickCard_callsPlayToggleCallback() {
+    fun soundCard_clickCard_callsPlayToggleCallback() {
         val sound = Sound(
             id = 1,
             title = "Laser Blast",
@@ -108,7 +108,7 @@ class SoundRowTest {
         var toggleCalled = false
         composeTestRule.setContent {
             NeonDeckTheme {
-                SoundRow(
+                SoundCard(
                     sound = sound,
                     onPlayToggle = { toggleCalled = true },
                     onDelete = {}
@@ -122,7 +122,7 @@ class SoundRowTest {
     }
 
     @Test
-    fun soundRow_isPlayingTrue_showsPlayingState() {
+    fun soundCard_isPlayingTrue_showsPlayingState() {
         val sound = Sound(
             id = 1,
             title = "Laser Blast",
@@ -134,7 +134,7 @@ class SoundRowTest {
 
         composeTestRule.setContent {
             NeonDeckTheme {
-                SoundRow(
+                SoundCard(
                     sound = sound,
                     onPlayToggle = {},
                     onDelete = {}
@@ -154,7 +154,7 @@ class SoundRowTest {
     }
 
     @Test
-    fun soundRow_withImagePath_loadsAndRendersImage() {
+    fun soundCard_withImagePath_loadsAndRendersImage() {
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val dummyImageFile = java.io.File(context.cacheDir, "test_thumb.jpg")
         dummyImageFile.createNewFile()
@@ -176,7 +176,7 @@ class SoundRowTest {
 
         composeTestRule.setContent {
             NeonDeckTheme {
-                SoundRow(
+                SoundCard(
                     sound = sound,
                     onPlayToggle = {},
                     onDelete = {}

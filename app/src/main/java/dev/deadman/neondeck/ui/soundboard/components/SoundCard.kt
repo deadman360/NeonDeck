@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -38,7 +40,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,9 +59,11 @@ import dev.deadman.neondeck.ui.theme.NeonPrimaryContainer
 import dev.deadman.neondeck.ui.theme.NeonSurfaceContainer
 import dev.deadman.neondeck.ui.theme.NeonSurfaceContainerLow
 import java.util.Locale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
-fun SoundRow(
+fun SoundCard(
     sound: Sound,
     onPlayToggle: () -> Unit,
     onDelete: () -> Unit,
@@ -98,7 +101,7 @@ fun SoundRow(
         NeonSurfaceContainerLow
     }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "row_pulse")
+    val infiniteTransition = rememberInfiniteTransition(label = "card_pulse")
     val glowAlpha by infiniteTransition.animateFloat(
         initialValue = 0.1f,
         targetValue = 0.4f,
@@ -106,7 +109,7 @@ fun SoundRow(
             animation = tween(800),
             repeatMode = RepeatMode.Reverse
         ),
-        label = "row_pulse_alpha"
+        label = "card_pulse_alpha"
     )
 
     val containerModifier = modifier
@@ -132,149 +135,158 @@ fun SoundRow(
         .clickable { onPlayToggle() }
         .padding(Dimens.StackSm)
 
-    Row(
-        modifier = containerModifier,
-        verticalAlignment = Alignment.CenterVertically
+    Box(
+        modifier = containerModifier
     ) {
-        // Thumbnail Box
+        // Compacter MoreVert action button at the top-right corner (Alignment.TopEnd) wrapping the DropdownMenu
         Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(RoundedCornerShape(Dimens.RadiusDefault))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(
-                    if (isPlaying) BorderStroke(1.dp, NeonPrimaryContainer.copy(alpha = 0.5f))
-                    else BorderStroke(1.dp, NeonOutlineVariant.copy(alpha = 0.3f)),
-                    RoundedCornerShape(Dimens.RadiusDefault)
-                ),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.align(Alignment.TopEnd)
         ) {
-            if (isPlaying) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(NeonPrimaryContainer.copy(alpha = 0.15f))
+            IconButton(
+                onClick = { showMenu = true },
+                modifier = Modifier.size(24.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "More Options",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
-            if (imageBitmap != null) {
-                Image(
-                    bitmap = imageBitmap,
-                    contentDescription = "Sound Thumbnail",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+            DropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { showMenu = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Trim") },
+                    onClick = {
+                        showMenu = false
+                        Toast.makeText(context, "Coming Soon", Toast.LENGTH_SHORT).show()
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.ContentCut, contentDescription = null)
+                    }
                 )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.MusicNote,
-                    contentDescription = "Sound Thumbnail Placeholder",
-                    tint = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(32.dp)
+                DropdownMenuItem(
+                    text = { Text("Delete") },
+                    onClick = {
+                        showMenu = false
+                        onDelete()
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Default.Delete, contentDescription = null)
+                    }
                 )
             }
         }
 
-        Spacer(modifier = Modifier.width(Dimens.StackMd))
-
-        // Sound Information
+        // Centered vertical Column
         Column(
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = sound.title,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    color = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = if (isPlaying) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
-                )
-            )
-            
-            val minutes = (sound.displayDuration / 60).toInt()
-            val seconds = (sound.displayDuration % 60).toInt()
-            val durationText = String.format(Locale.getDefault(), "%d:%02d", minutes, seconds)
-            val metadataText = "$durationText • ${sound.fileFormat.lowercase()}"
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 4.dp)
+            // Square thumbnail image loader
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(Dimens.RadiusDefault))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .border(
+                        if (isPlaying) BorderStroke(1.dp, NeonPrimaryContainer.copy(alpha = 0.5f))
+                        else BorderStroke(1.dp, NeonOutlineVariant.copy(alpha = 0.3f)),
+                        RoundedCornerShape(Dimens.RadiusDefault)
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 if (isPlaying) {
-                    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-                    val pulseAlpha by infiniteTransition.animateFloat(
-                        initialValue = 0.4f,
-                        targetValue = 1f,
-                        animationSpec = infiniteRepeatable(
-                            animation = tween(800),
-                            repeatMode = RepeatMode.Reverse
-                        ),
-                        label = "alpha"
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(NeonPrimaryContainer.copy(alpha = 0.15f))
                     )
+                }
 
+                if (imageBitmap != null) {
+                    Image(
+                        bitmap = imageBitmap,
+                        contentDescription = "Sound Thumbnail",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.MusicNote,
+                        contentDescription = "Sound Thumbnail Placeholder",
+                        tint = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Title (maximum 2 lines, centered, ellipsis overflow)
+            Text(
+                text = sound.title,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = if (isPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = if (isPlaying) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Normal
+                ),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Metadata (duration and format) or pulsating volume indicators/playing text.
+            if (isPlaying) {
+                val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+                val pulseAlpha by infiniteTransition.animateFloat(
+                    initialValue = 0.4f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(800),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "alpha"
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = "Playing Indicator",
                         tint = NeonPrimaryContainer.copy(alpha = pulseAlpha),
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(2.dp))
                     Text(
                         text = "Playing...",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = NeonPrimaryContainer.copy(alpha = 0.8f)
                         )
                     )
-                } else {
-                    Text(
-                        text = metadataText,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
                 }
-            }
-        }
+            } else {
+                val minutes = (sound.displayDuration / 60).toInt()
+                val seconds = (sound.displayDuration % 60).toInt()
+                val durationText = String.format(Locale.getDefault(), "%d:%02d", minutes, seconds)
+                val metadataText = "${durationText} • ${sound.fileFormat.lowercase()}"
 
-        // Action Buttons
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
-
-            Box {
-                IconButton(
-                    onClick = { showMenu = true }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "More Options",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Trim") },
-                        onClick = {
-                            showMenu = false
-                            Toast.makeText(context, "Coming Soon", Toast.LENGTH_SHORT).show()
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Default.ContentCut, contentDescription = null)
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Delete") },
-                        onClick = {
-                            showMenu = false
-                            onDelete()
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Default.Delete, contentDescription = null)
-                        }
-                    )
-                }
+                Text(
+                    text = metadataText,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
