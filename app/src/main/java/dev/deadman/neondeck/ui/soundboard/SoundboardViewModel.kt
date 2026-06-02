@@ -13,11 +13,115 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+import android.content.Context
+import dev.deadman.neondeck.domain.repository.AudioTrimmer
+import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
+import dev.deadman.neondeck.domain.usecase.UpdateSoundUseCase
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.UUID
+
 class SoundboardViewModel(
     private val getSoundsUseCase: GetSoundsUseCase,
     private val toggleSoundPlayUseCase: ToggleSoundPlayUseCase,
-    private val deleteSoundUseCase: DeleteSoundUseCase
+    private val deleteSoundUseCase: DeleteSoundUseCase,
+    private val updateSoundUseCase: UpdateSoundUseCase,
+    private val trimAudioUseCase: TrimAudioUseCase,
+    private val audioTrimmer: AudioTrimmer,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
+
+    private val _soundBeingTrimmed = MutableStateFlow<Sound?>(null)
+    val soundBeingTrimmed: StateFlow<Sound?> = _soundBeingTrimmed
+
+    private val _isDecodingWaveform = MutableStateFlow(false)
+    val isDecodingWaveform: StateFlow<Boolean> = _isDecodingWaveform
+
+    private val _trimAmplitudes = MutableStateFlow<List<Float>>(emptyList())
+    val trimAmplitudes: StateFlow<List<Float>> = _trimAmplitudes
+
+    private val _trimStart = MutableStateFlow(0f)
+    val trimStart: StateFlow<Float> = _trimStart
+
+    private val _trimEnd = MutableStateFlow(0f)
+    val trimEnd: StateFlow<Float> = _trimEnd
+
+    fun startTrimming(sound: Sound) {
+        _soundBeingTrimmed.value = sound
+        _trimStart.value = sound.trimStart
+        _trimEnd.value = sound.trimEnd ?: sound.duration
+        _isDecodingWaveform.value = true
+        _trimAmplitudes.value = emptyList()
+
+        viewModelScope.launch {
+            try {
+                val amplitudes = audioTrimmer.getWaveformAmplitudes(sound.filePath)
+                _trimAmplitudes.value = amplitudes
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                _isDecodingWaveform.value = false
+            }
+        }
+    }
+
+    fun updateTrim(start: Float, end: Float) {
+        _trimStart.value = start
+        _trimEnd.value = end
+    }
+
+    fun cancelTrimming() {
+        _soundBeingTrimmed.value = null
+        _isDecodingWaveform.value = false
+        _trimAmplitudes.value = emptyList()
+        _trimStart.value = 0f
+        _trimEnd.value = 0f
+    }
+
+    fun saveTrim(context: Context) {
+        val sound = _soundBeingTrimmed.value ?: return
+        val currentStart = _trimStart.value
+        val currentEnd = _trimEnd.value
+
+        viewModelScope.launch {
+            try {
+                withContext(ioDispatcher) {
+                    val finalFileName = "trimmed_${UUID.randomUUID()}.wav"
+                    val finalFile = File(context.filesDir, finalFileName)
+
+                    val startMs = (currentStart * 1000).toLong()
+                    val endMs = (currentEnd * 1000).toLong()
+
+                    trimAudioUseCase(
+                        inputPath = sound.filePath,
+                        outputPath = finalFile.absolutePath,
+                        startMs = startMs,
+                        endMs = endMs
+                    )
+
+                    val oldFile = File(sound.filePath)
+                    if (oldFile.exists()) {
+                        oldFile.delete()
+                    }
+
+                    val finalDuration = (endMs - startMs) / 1000f
+                    val updatedSound = sound.copy(
+                        filePath = finalFile.absolutePath,
+                        duration = finalDuration,
+                        trimStart = 0f,
+                        trimEnd = finalDuration
+                    )
+                    updateSoundUseCase(updatedSound)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            } finally {
+                cancelTrimming()
+            }
+        }
+    }
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +37,10 @@ fun WaveformTrimmer(
     modifier: Modifier = Modifier
 ) {
     var activeHandle by remember { mutableStateOf<ActiveHandle?>(null) }
+    val latestTrimStart by rememberUpdatedState(trimStart)
+    val latestTrimEnd by rememberUpdatedState(trimEnd)
+    val latestDuration by rememberUpdatedState(duration)
+    val latestOnTrimChanged by rememberUpdatedState(onTrimChanged)
 
     Box(
         modifier = modifier
@@ -47,12 +52,12 @@ fun WaveformTrimmer(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(amplitudes, duration, trimStart, trimEnd) {
+                .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { offset ->
                             val width = size.width.toFloat()
-                            val startX = (trimStart / duration) * width
-                            val endX = (trimEnd / duration) * width
+                            val startX = (latestTrimStart / latestDuration) * width
+                            val endX = (latestTrimEnd / latestDuration) * width
                             val threshold = 40.dp.toPx()
 
                             val distToStart = abs(offset.x - startX)
@@ -70,17 +75,17 @@ fun WaveformTrimmer(
                                 val currentActive = activeHandle
                                 if (currentActive != null) {
                                     change.consume()
-                                    val deltaSec = (dragAmount.x / width) * duration
+                                    val deltaSec = (dragAmount.x / width) * latestDuration
                                     val minGapSec = 0.2f
                                     
                                     when (currentActive) {
                                         ActiveHandle.Start -> {
-                                            val newStart = (trimStart + deltaSec).coerceIn(0f, trimEnd - minGapSec)
-                                            onTrimChanged(newStart, trimEnd)
+                                            val newStart = (latestTrimStart + deltaSec).coerceIn(0f, latestTrimEnd - minGapSec)
+                                            latestOnTrimChanged(newStart, latestTrimEnd)
                                         }
                                         ActiveHandle.End -> {
-                                            val newEnd = (trimEnd + deltaSec).coerceIn(trimStart + minGapSec, duration)
-                                            onTrimChanged(trimStart, newEnd)
+                                            val newEnd = (latestTrimEnd + deltaSec).coerceIn(latestTrimStart + minGapSec, latestDuration)
+                                            latestOnTrimChanged(latestTrimStart, newEnd)
                                         }
                                     }
                                 }

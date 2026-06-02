@@ -47,7 +47,8 @@ class SoundCardTest {
                 SoundCard(
                     sound = dummySound,
                     onPlayToggle = {},
-                    onDelete = { deleteClicked = true }
+                    onDelete = { deleteClicked = true },
+                    onTrim = {}
                 )
             }
         }
@@ -84,7 +85,8 @@ class SoundCardTest {
                 SoundCard(
                     sound = sound,
                     onPlayToggle = {},
-                    onDelete = {}
+                    onDelete = {},
+                    onTrim = {}
                 )
             }
         }
@@ -111,7 +113,8 @@ class SoundCardTest {
                 SoundCard(
                     sound = sound,
                     onPlayToggle = { toggleCalled = true },
-                    onDelete = {}
+                    onDelete = {},
+                    onTrim = {}
                 )
             }
         }
@@ -137,7 +140,8 @@ class SoundCardTest {
                 SoundCard(
                     sound = sound,
                     onPlayToggle = {},
-                    onDelete = {}
+                    onDelete = {},
+                    onTrim = {}
                 )
             }
         }
@@ -179,7 +183,8 @@ class SoundCardTest {
                 SoundCard(
                     sound = sound,
                     onPlayToggle = {},
-                    onDelete = {}
+                    onDelete = {},
+                    onTrim = {}
                 )
             }
         }
@@ -189,4 +194,32 @@ class SoundCardTest {
 
         dummyImageFile.delete()
     }
+    @Test
+    fun soundRow_displaysMoreOptionsAndTriggersTrim() {
+        var trimClicked = false
+        val dummySound = Sound(
+            id = 1,
+            title = "Test Sound",
+            duration = 10.5f,
+            fileFormat = "mp3",
+            filePath = "/path/to/dummy.mp3",
+            isPlaying = false
+        )
+
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                SoundRow(
+                    sound = dummySound,
+                    onPlayToggle = {},
+                    onDelete = {},
+                    onTrim = { trimClicked = true }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("More Options").performClick()
+        composeTestRule.onNodeWithText("Trim").performClick()
+        assertTrue(trimClicked)
+    }
+
 }

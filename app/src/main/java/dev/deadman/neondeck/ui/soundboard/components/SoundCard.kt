@@ -67,6 +67,7 @@ fun SoundCard(
     sound: Sound,
     onPlayToggle: () -> Unit,
     onDelete: () -> Unit,
+    onTrim: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isPlaying = sound.isPlaying
@@ -162,7 +163,7 @@ fun SoundCard(
                     text = { Text("Trim") },
                     onClick = {
                         showMenu = false
-                        Toast.makeText(context, "Coming Soon", Toast.LENGTH_SHORT).show()
+                        onTrim()
                     },
                     leadingIcon = {
                         Icon(Icons.Default.ContentCut, contentDescription = null)
