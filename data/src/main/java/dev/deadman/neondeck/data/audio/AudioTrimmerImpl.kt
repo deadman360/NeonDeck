@@ -133,32 +133,38 @@ class AudioTrimmerImpl : AudioTrimmer {
             outputStream = FileOutputStream(tempPcmFile)
 
             val info = MediaCodec.BufferInfo()
-            var isEOS = false
+            var inputEOS = false
+            var outputEOS = false
             val startUs = startMs * 1000
             val endUs = endMs * 1000
 
             extractor.seekTo(startUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
 
-            while (!isEOS) {
-                val inputIndex = codec.dequeueInputBuffer(10000)
-                if (inputIndex >= 0) {
-                    val inputBuffer = codec.getInputBuffer(inputIndex)
-                    if (inputBuffer != null) {
-                        val sampleSize = extractor.readSampleData(inputBuffer, 0)
-                        val sampleTime = extractor.sampleTime
-                        if (sampleSize < 0 || sampleTime > endUs) {
-                            codec.queueInputBuffer(inputIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                            isEOS = true
-                        } else {
-                            codec.queueInputBuffer(inputIndex, 0, sampleSize, sampleTime, 0)
-                            extractor.advance()
+            while (!outputEOS) {
+                if (!inputEOS) {
+                    val inputIndex = codec.dequeueInputBuffer(10000)
+                    if (inputIndex >= 0) {
+                        val inputBuffer = codec.getInputBuffer(inputIndex)
+                        if (inputBuffer != null) {
+                            val sampleSize = extractor.readSampleData(inputBuffer, 0)
+                            val sampleTime = extractor.sampleTime
+                            if (sampleSize < 0 || sampleTime > endUs) {
+                                codec.queueInputBuffer(inputIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputEOS = true
+                            } else {
+                                codec.queueInputBuffer(inputIndex, 0, sampleSize, sampleTime, 0)
+                                extractor.advance()
+                            }
                         }
                     }
                 }
 
                 val outputIndex = codec.dequeueOutputBuffer(info, 10000)
                 if (outputIndex >= 0) {
-                    if (info.presentationTimeUs >= startUs) {
+                    if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        outputEOS = true
+                    }
+                    if (info.presentationTimeUs >= startUs && info.presentationTimeUs <= endUs && info.size > 0) {
                         val outputBuffer = codec.getOutputBuffer(outputIndex)
                         if (outputBuffer != null) {
                             val chunk = ByteArray(info.size)
