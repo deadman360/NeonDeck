@@ -1,12 +1,16 @@
 package dev.deadman.neondeck.ui.record
 
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
 import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.domain.repository.AudioRecorder
+import dev.deadman.neondeck.domain.repository.AudioTrimmer
 import dev.deadman.neondeck.domain.repository.SoundRepository
 import dev.deadman.neondeck.domain.usecase.AddSoundUseCase
-import dev.deadman.neondeck.ui.record.RecordingState
-import dev.deadman.neondeck.ui.record.RecordUiState
-import dev.deadman.neondeck.ui.record.RecordViewModel
+import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +31,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordViewModelTest {
@@ -35,6 +41,8 @@ class RecordViewModelTest {
     private lateinit var fakeAudioRecorder: FakeAudioRecorder
     private lateinit var fakeSoundRepository: FakeSoundRepository
     private lateinit var addSoundUseCase: AddSoundUseCase
+    private lateinit var fakeAudioTrimmer: FakeAudioTrimmer
+    private lateinit var trimAudioUseCase: TrimAudioUseCase
     private lateinit var viewModel: RecordViewModel
 
     private lateinit var testCacheDir: File
@@ -54,10 +62,14 @@ class RecordViewModelTest {
         fakeAudioRecorder = FakeAudioRecorder()
         fakeSoundRepository = FakeSoundRepository()
         addSoundUseCase = AddSoundUseCase(fakeSoundRepository)
+        fakeAudioTrimmer = FakeAudioTrimmer()
+        trimAudioUseCase = TrimAudioUseCase(fakeAudioTrimmer)
 
         viewModel = RecordViewModel(
             audioRecorder = fakeAudioRecorder,
             addSoundUseCase = addSoundUseCase,
+            audioTrimmer = fakeAudioTrimmer,
+            trimAudioUseCase = trimAudioUseCase,
             cacheDir = testCacheDir,
             filesDir = testFilesDir,
             ioDispatcher = testDispatcher
@@ -81,6 +93,11 @@ class RecordViewModelTest {
         assertTrue(state.amplitudes.all { it == 0.1f })
         assertFalse(state.hasPermission)
         assertNull(state.errorMessage)
+        assertEquals(0f, state.trimStart)
+        assertEquals(0f, state.trimEnd)
+        assertFalse(state.isProcessingWaveform)
+        assertEquals(emptyList<Float>(), state.decodedAmplitudes)
+        assertNull(state.imageUri)
     }
 
     @Test
@@ -171,15 +188,12 @@ class RecordViewModelTest {
 
         // Simulate file creation by recorder
         val tempFile = fakeAudioRecorder.targetFile
-        if (tempFile == null) {
-            println("ERROR IN DISCARD TEST: ${viewModel.state.value.errorMessage}")
-        }
         assertNotNull(tempFile)
         tempFile!!.createNewFile()
         assertTrue(tempFile.exists())
 
         viewModel.stopRecording()
-        runCurrent()
+        advanceUntilIdle()
 
         viewModel.discardRecording()
         advanceUntilIdle()
@@ -189,6 +203,10 @@ class RecordViewModelTest {
         assertEquals("", state.soundName)
         assertEquals(0, state.durationSeconds)
         assertFalse(tempFile.exists())
+        assertEquals(0f, state.trimStart)
+        assertEquals(0f, state.trimEnd)
+        assertEquals(emptyList<Float>(), state.decodedAmplitudes)
+        assertNull(state.imageUri)
     }
 
     @Test
@@ -200,9 +218,6 @@ class RecordViewModelTest {
 
         // Simulate file creation
         val tempFile = fakeAudioRecorder.targetFile
-        if (tempFile == null) {
-            println("ERROR IN SAVE TEST: ${viewModel.state.value.errorMessage}")
-        }
         assertNotNull(tempFile)
         tempFile!!.writeText("audio data stub")
 
@@ -210,9 +225,10 @@ class RecordViewModelTest {
         advanceTimeBy(5000L)
         runCurrent()
         viewModel.stopRecording()
-        runCurrent()
+        advanceUntilIdle()
 
-        viewModel.saveRecording()
+        val context = mockk<Context>(relaxed = true)
+        viewModel.saveRecording(context)
         advanceUntilIdle()
 
         // Verify temp file is deleted
@@ -223,9 +239,133 @@ class RecordViewModelTest {
         val sound = fakeSoundRepository.soundsList.first()
         assertEquals("My Voice Note", sound.title)
         assertEquals(5f, sound.duration)
-        assertEquals("M4A", sound.fileFormat)
+        assertEquals("WAV", sound.fileFormat)
         assertTrue(sound.filePath.contains("recorded_"))
         assertTrue(File(sound.filePath).exists())
+    }
+
+    @Test
+    fun updateTrim_updatesState() {
+        viewModel.updateTrim(2.5f, 7.5f)
+        val state = viewModel.state.value
+        assertEquals(2.5f, state.trimStart)
+        assertEquals(7.5f, state.trimEnd)
+    }
+
+    @Test
+    fun updateImageUri_updatesState() {
+        val mockUri = mockk<Uri>()
+        viewModel.updateImageUri(mockUri)
+        val state = viewModel.state.value
+        assertEquals(mockUri, state.imageUri)
+    }
+
+    @Test
+    fun stopRecording_decodesAmplitudesSuccessfully() = runTest {
+        viewModel.setPermissionState(true)
+        viewModel.startRecording()
+        runCurrent()
+
+        advanceTimeBy(4000L)
+        runCurrent()
+
+        fakeAudioTrimmer.amplitudesToReturn = listOf(0.5f, 0.6f, 0.7f)
+
+        viewModel.stopRecording()
+        assertTrue(viewModel.state.value.isProcessingWaveform)
+
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertFalse(state.isProcessingWaveform)
+        assertEquals(listOf(0.5f, 0.6f, 0.7f), state.decodedAmplitudes)
+        assertEquals(0f, state.trimStart)
+        assertEquals(4f, state.trimEnd)
+    }
+
+    @Test
+    fun stopRecording_decodingFailure_handlesException() = runTest {
+        viewModel.setPermissionState(true)
+        viewModel.startRecording()
+        runCurrent()
+
+        fakeAudioTrimmer.throwException = true
+
+        viewModel.stopRecording()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertFalse(state.isProcessingWaveform)
+        assertEquals(emptyList<Float>(), state.decodedAmplitudes)
+        assertNotNull(state.errorMessage)
+        assertTrue(state.errorMessage!!.contains("Decoding failed"))
+    }
+
+    @Test
+    fun saveRecording_withImageUri_copiesImageSuccessfully() = runTest {
+        viewModel.setPermissionState(true)
+        viewModel.startRecording()
+        runCurrent()
+
+        val tempFile = fakeAudioRecorder.targetFile
+        assertNotNull(tempFile)
+        tempFile!!.writeText("dummy audio")
+
+        advanceTimeBy(3000L)
+        runCurrent()
+        viewModel.stopRecording()
+        advanceUntilIdle()
+
+        viewModel.updateTrim(1.0f, 2.5f)
+        val mockUri = mockk<Uri>()
+        viewModel.updateImageUri(mockUri)
+
+        val context = mockk<Context>(relaxed = true)
+        val contentResolver = mockk<ContentResolver>(relaxed = true)
+        every { context.contentResolver } returns contentResolver
+        
+        val dummyImageBytes = "dummy image data".toByteArray()
+        every { contentResolver.openInputStream(mockUri) } returns ByteArrayInputStream(dummyImageBytes)
+
+        viewModel.saveRecording(context)
+        advanceUntilIdle()
+
+        assertNotNull(fakeAudioTrimmer.trimAudioCalledWith)
+        assertEquals(1000L, fakeAudioTrimmer.trimAudioCalledWith!!.startMs)
+        assertEquals(2500L, fakeAudioTrimmer.trimAudioCalledWith!!.endMs)
+
+        assertEquals(1, fakeSoundRepository.soundsList.size)
+        val sound = fakeSoundRepository.soundsList.first()
+        assertEquals(1.5f, sound.duration)
+        assertEquals("WAV", sound.fileFormat)
+        assertNotNull(sound.imagePath)
+        assertTrue(File(sound.imagePath!!).exists())
+        assertEquals("dummy image data", File(sound.imagePath!!).readText())
+    }
+
+    @Test
+    fun saveRecording_trimFailure_handlesExceptionAndRestoresState() = runTest {
+        viewModel.setPermissionState(true)
+        viewModel.startRecording()
+        runCurrent()
+
+        val tempFile = fakeAudioRecorder.targetFile
+        assertNotNull(tempFile)
+        tempFile!!.writeText("dummy audio")
+
+        viewModel.stopRecording()
+        advanceUntilIdle()
+
+        fakeAudioTrimmer.throwException = true
+
+        val context = mockk<Context>(relaxed = true)
+        viewModel.saveRecording(context)
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(RecordingState.FINISHED, state.recordingState)
+        assertNotNull(state.errorMessage)
+        assertTrue(state.errorMessage!!.contains("Trimming failed"))
     }
 }
 
@@ -268,5 +408,35 @@ class FakeSoundRepository : SoundRepository {
 
     override suspend fun deleteSound(sound: Sound) {
         soundsList.remove(sound)
+    }
+}
+
+class FakeAudioTrimmer : AudioTrimmer {
+    var amplitudesToReturn = listOf(0.1f, 0.2f, 0.3f)
+    var getWaveformAmplitudesCalledWith: String? = null
+    var trimAudioCalledWith: TrimAudioCall? = null
+    var throwException = false
+
+    data class TrimAudioCall(
+        val inputPath: String,
+        val outputPath: String,
+        val startMs: Long,
+        val endMs: Long
+    )
+
+    override suspend fun getWaveformAmplitudes(filePath: String): List<Float> {
+        if (throwException) {
+            throw Exception("Decoding failed")
+        }
+        getWaveformAmplitudesCalledWith = filePath
+        return amplitudesToReturn
+    }
+
+    override suspend fun trimAudio(inputPath: String, outputPath: String, startMs: Long, endMs: Long) {
+        if (throwException) {
+            throw Exception("Trimming failed")
+        }
+        trimAudioCalledWith = TrimAudioCall(inputPath, outputPath, startMs, endMs)
+        File(outputPath).writeText("trimmed audio data")
     }
 }

@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.domain.repository.AudioRecorder
+import android.content.Context
+import android.net.Uri
+import dev.deadman.neondeck.domain.repository.AudioTrimmer
 import dev.deadman.neondeck.domain.usecase.AddSoundUseCase
+import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,12 +29,19 @@ data class RecordUiState(
     val durationSeconds: Int = 0,
     val amplitudes: List<Float> = List(28) { 0.1f },
     val hasPermission: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val trimStart: Float = 0f,
+    val trimEnd: Float = 0f,
+    val isProcessingWaveform: Boolean = false,
+    val decodedAmplitudes: List<Float> = emptyList(),
+    val imageUri: Uri? = null
 )
 
 class RecordViewModel(
     private val audioRecorder: AudioRecorder,
     private val addSoundUseCase: AddSoundUseCase,
+    private val audioTrimmer: AudioTrimmer,
+    private val trimAudioUseCase: TrimAudioUseCase,
     private val cacheDir: File,
     private val filesDir: File,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
@@ -86,9 +97,42 @@ class RecordViewModel(
 
         _state.update {
             it.copy(
-                recordingState = RecordingState.FINISHED
+                recordingState = RecordingState.FINISHED,
+                isProcessingWaveform = true
             )
         }
+
+        viewModelScope.launch {
+            try {
+                val amplitudes = audioTrimmer.getWaveformAmplitudes(tempFile.absolutePath)
+                _state.update {
+                    it.copy(
+                        decodedAmplitudes = amplitudes,
+                        trimStart = 0f,
+                        trimEnd = it.durationSeconds.toFloat(),
+                        isProcessingWaveform = false
+                    )
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        decodedAmplitudes = emptyList(),
+                        trimStart = 0f,
+                        trimEnd = it.durationSeconds.toFloat(),
+                        isProcessingWaveform = false,
+                        errorMessage = "Failed to process waveform: ${e.localizedMessage}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun updateTrim(start: Float, end: Float) {
+        _state.update { it.copy(trimStart = start, trimEnd = end) }
+    }
+
+    fun updateImageUri(uri: Uri?) {
+        _state.update { it.copy(imageUri = uri) }
     }
 
     fun discardRecording() {
@@ -106,7 +150,7 @@ class RecordViewModel(
         }
     }
 
-    fun saveRecording() {
+    fun saveRecording(context: Context) {
         val currentState = _state.value
         if (currentState.recordingState != RecordingState.FINISHED) return
 
@@ -115,19 +159,45 @@ class RecordViewModel(
             try {
                 withContext(ioDispatcher) {
                     if (tempFile.exists()) {
-                        val permanentFileName = "recorded_${UUID.randomUUID()}.m4a"
+                        val permanentFileName = "recorded_${UUID.randomUUID()}.wav"
                         val permanentFile = File(filesDir, permanentFileName)
-                        tempFile.copyTo(permanentFile, overwrite = true)
+
+                        val startMs = (currentState.trimStart * 1000).toLong()
+                        val endMs = (currentState.trimEnd * 1000).toLong()
+
+                        trimAudioUseCase(
+                            inputPath = tempFile.absolutePath,
+                            outputPath = permanentFile.absolutePath,
+                            startMs = startMs,
+                            endMs = endMs
+                        )
+
+                        val imagesDir = File(filesDir, "images")
+                        if (!imagesDir.exists()) {
+                            imagesDir.mkdirs()
+                        }
+                        val imagePath = currentState.imageUri?.let { uri ->
+                            val targetFile = File(imagesDir, "thumb_${UUID.randomUUID()}.jpg")
+                            context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                                java.io.FileOutputStream(targetFile).use { outputStream ->
+                                    inputStream.copyTo(outputStream)
+                                }
+                            }
+                            targetFile.absolutePath
+                        }
+
                         tempFile.delete()
 
                         val finalName = currentState.soundName.ifBlank { "Recorded Sound" }
+                        val finalDuration = (endMs - startMs) / 1000f
                         val newSound = Sound(
                             title = finalName,
-                            duration = currentState.durationSeconds.toFloat(),
-                            fileFormat = "M4A",
+                            duration = finalDuration,
+                            fileFormat = "WAV",
                             filePath = permanentFile.absolutePath,
                             trimStart = 0f,
-                            trimEnd = currentState.durationSeconds.toFloat()
+                            trimEnd = finalDuration,
+                            imagePath = imagePath
                         )
                         addSoundUseCase(newSound)
                     }

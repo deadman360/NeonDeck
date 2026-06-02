@@ -40,6 +40,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import android.net.Uri
+import androidx.compose.material3.CircularProgressIndicator
+import dev.deadman.neondeck.ui.soundboard.components.WaveformTrimmer
+import dev.deadman.neondeck.ui.soundboard.ImageSelector
 import dev.deadman.neondeck.ui.theme.*
 
 enum class RecordingState {
@@ -85,7 +89,9 @@ fun RecordScreen(
         },
         onSoundNameChange = { viewModel.updateSoundName(it) },
         onDiscardClick = { viewModel.discardRecording() },
-        onSaveClick = { viewModel.saveRecording() },
+        onSaveClick = { viewModel.saveRecording(context) },
+        onImageSelected = { viewModel.updateImageUri(it) },
+        onTrimChanged = { start, end -> viewModel.updateTrim(start, end) },
         modifier = modifier
     )
 }
@@ -97,6 +103,8 @@ fun RecordScreenContent(
     onSoundNameChange: (String) -> Unit,
     onDiscardClick: () -> Unit,
     onSaveClick: () -> Unit,
+    onImageSelected: (Uri?) -> Unit,
+    onTrimChanged: (Float, Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val formatTime = remember {
@@ -247,15 +255,57 @@ fun RecordScreenContent(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Waveform Visualizer
-        val isAnimating = state.recordingState == RecordingState.RECORDING
-        WaveformVisualizer(
-            amplitudes = state.amplitudes,
-            isAnimating = isAnimating,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(96.dp)
-        )
+        AnimatedVisibility(
+            visible = state.recordingState == RecordingState.FINISHED,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
+            exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 })
+        ) {
+            ImageSelector(
+                selectedImageUri = state.imageUri,
+                onImageSelected = onImageSelected,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
+        if (state.recordingState == RecordingState.FINISHED) {
+            if (state.isProcessingWaveform) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(96.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator(color = NeonPrimaryFixed)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Processing Waveform...",
+                            style = MaterialTheme.typography.bodySmall.copy(color = NeonOnSurfaceVariant)
+                        )
+                    }
+                }
+            } else {
+                WaveformTrimmer(
+                    amplitudes = state.decodedAmplitudes,
+                    duration = state.durationSeconds.toFloat(),
+                    trimStart = state.trimStart,
+                    trimEnd = state.trimEnd,
+                    onTrimChanged = onTrimChanged,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(96.dp)
+                )
+            }
+        } else {
+            val isAnimating = state.recordingState == RecordingState.RECORDING
+            WaveformVisualizer(
+                amplitudes = state.amplitudes,
+                isAnimating = isAnimating,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(96.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -413,7 +463,9 @@ fun RecordScreenIdlePreview() {
             onRecordClick = {},
             onSoundNameChange = {},
             onDiscardClick = {},
-            onSaveClick = {}
+            onSaveClick = {},
+            onImageSelected = {},
+            onTrimChanged = { _, _ -> }
         )
     }
 }
