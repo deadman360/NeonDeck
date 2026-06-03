@@ -168,18 +168,11 @@ class RecordViewModel(
             try {
                 withContext(ioDispatcher) {
                     if (tempFile.exists()) {
-                        val permanentFileName = "recorded_${UUID.randomUUID()}.wav"
+                        val permanentFileName = "recorded_${UUID.randomUUID()}.m4a"
                         val permanentFile = File(filesDir, permanentFileName)
 
-                        val startMs = (currentState.trimStart * 1000).toLong()
-                        val endMs = (currentState.trimEnd * 1000).toLong()
-
-                        trimAudioUseCase(
-                            inputPath = tempFile.absolutePath,
-                            outputPath = permanentFile.absolutePath,
-                            startMs = startMs,
-                            endMs = endMs
-                        )
+                        // Save the full recorded file without physical trimming
+                        tempFile.copyTo(permanentFile, overwrite = true)
 
                         val imagesDir = File(filesDir, "images")
                         if (!imagesDir.exists()) {
@@ -198,14 +191,14 @@ class RecordViewModel(
                         tempFile.delete()
 
                         val finalName = currentState.soundName.ifBlank { "Recorded Sound" }
-                        val finalDuration = (endMs - startMs) / 1000f
+                        val fullDuration = currentState.durationSeconds.toFloat()
                         val newSound = Sound(
                             title = finalName,
-                            duration = finalDuration,
-                            fileFormat = "WAV",
+                            duration = fullDuration,
+                            fileFormat = "M4A",
                             filePath = permanentFile.absolutePath,
-                            trimStart = 0f,
-                            trimEnd = finalDuration,
+                            trimStart = currentState.trimStart,
+                            trimEnd = currentState.trimEnd,
                             imagePath = imagePath
                         )
                         addSoundUseCase(newSound)

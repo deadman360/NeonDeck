@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.runCurrent
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -218,5 +219,78 @@ class AudioPlayerImplTest {
         mockkConstructor(MediaPlayer::class)
         classUnderTest.playPreview("non_existent_file.mp3", 1.0f, 3.0f)
         verify(exactly = 0) { anyConstructed<MediaPlayer>().start() }
+    }
+
+    @Test
+    fun `play sound with logical trim uses MediaPlayer instead of SoundPool`() = runTest {
+        val tempFile = File.createTempFile("test_trim", ".mp3")
+        val sound = Sound(
+            id = 1,
+            title = "Trimmed Track",
+            duration = 4.0f,
+            fileFormat = "mp3",
+            filePath = tempFile.absolutePath,
+            trimStart = 1.0f,
+            trimEnd = 3.0f
+        )
+        
+        mockkConstructor(MediaPlayer::class)
+        every { anyConstructed<MediaPlayer>().setDataSource(any<String>()) } returns Unit
+        every { anyConstructed<MediaPlayer>().prepare() } returns Unit
+        every { anyConstructed<MediaPlayer>().seekTo(any()) } returns Unit
+        every { anyConstructed<MediaPlayer>().start() } returns Unit
+        every { anyConstructed<MediaPlayer>().isPlaying } returns true
+        every { anyConstructed<MediaPlayer>().stop() } returns Unit
+        every { anyConstructed<MediaPlayer>().release() } returns Unit
+        every { anyConstructed<MediaPlayer>().setOnCompletionListener(any()) } returns Unit
+
+        classUnderTest.play(sound)
+        runCurrent()
+
+        verify { anyConstructed<MediaPlayer>().setDataSource(tempFile.absolutePath) }
+        verify { anyConstructed<MediaPlayer>().prepare() }
+        verify { anyConstructed<MediaPlayer>().seekTo(1000) }
+        verify { anyConstructed<MediaPlayer>().start() }
+
+        classUnderTest.stop()
+        tempFile.delete()
+    }
+
+    @Test
+    fun `play media player with loop loops within bounds`() = runTest {
+        val tempFile = File.createTempFile("test_trim", ".mp3")
+        val sound = Sound(
+            id = 1,
+            title = "Trimmed Loop Track",
+            duration = 4.0f,
+            fileFormat = "mp3",
+            filePath = tempFile.absolutePath,
+            trimStart = 1.0f,
+            trimEnd = 3.0f
+        )
+        
+        mockkConstructor(MediaPlayer::class)
+        every { anyConstructed<MediaPlayer>().setDataSource(any<String>()) } returns Unit
+        every { anyConstructed<MediaPlayer>().prepare() } returns Unit
+        every { anyConstructed<MediaPlayer>().seekTo(any()) } returns Unit
+        every { anyConstructed<MediaPlayer>().start() } returns Unit
+        every { anyConstructed<MediaPlayer>().isPlaying } returns false
+        every { anyConstructed<MediaPlayer>().stop() } returns Unit
+        every { anyConstructed<MediaPlayer>().release() } returns Unit
+        every { anyConstructed<MediaPlayer>().setOnCompletionListener(any()) } returns Unit
+
+        classUnderTest.play(sound)
+        runCurrent()
+
+        verify { anyConstructed<MediaPlayer>().start() }
+
+        advanceTimeBy(2100)
+        runCurrent()
+        
+        verify(exactly = 2) { anyConstructed<MediaPlayer>().seekTo(1000) }
+        verify(exactly = 2) { anyConstructed<MediaPlayer>().start() }
+
+        classUnderTest.stop()
+        tempFile.delete()
     }
 }

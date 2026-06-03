@@ -167,18 +167,17 @@ class SoundboardViewModelTest {
         
         advanceUntilIdle()
         
-        // Assert old file deleted
-        assertFalse(soundFile.exists())
+        // Assert old file is preserved
+        assertTrue(soundFile.exists())
         
-        // Assert updateSoundUseCase called with new file path and properties
+        // Assert updateSoundUseCase called with original file path and new trim properties
         coVerify(exactly = 1) { 
             updateSoundUseCase(withArg { updatedSound ->
                 assertEquals(123, updatedSound.id)
-                assertEquals(2.0f, updatedSound.duration) // 2.5 - 0.5
-                assertEquals(0f, updatedSound.trimStart)
-                assertEquals(2.0f, updatedSound.trimEnd)
-                assertTrue(updatedSound.filePath.contains("trimmed_"))
-                assertTrue(File(updatedSound.filePath).exists())
+                assertEquals(3.0f, updatedSound.duration) // preserves original duration
+                assertEquals(0.5f, updatedSound.trimStart)
+                assertEquals(2.5f, updatedSound.trimEnd)
+                assertEquals(soundFile.absolutePath, updatedSound.filePath)
             }) 
         }
         

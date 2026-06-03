@@ -244,7 +244,9 @@ class RecordViewModelTest {
         val sound = fakeSoundRepository.soundsList.first()
         assertEquals("My Voice Note", sound.title)
         assertEquals(5f, sound.duration)
-        assertEquals("WAV", sound.fileFormat)
+        assertEquals("M4A", sound.fileFormat)
+        assertEquals(0f, sound.trimStart)
+        assertEquals(5f, sound.trimEnd)
         assertTrue(sound.filePath.contains("recorded_"))
         assertTrue(File(sound.filePath).exists())
     }
@@ -335,42 +337,54 @@ class RecordViewModelTest {
         viewModel.saveRecording(context)
         advanceUntilIdle()
 
-        assertNotNull(fakeAudioTrimmer.trimAudioCalledWith)
-        assertEquals(1000L, fakeAudioTrimmer.trimAudioCalledWith!!.startMs)
-        assertEquals(2500L, fakeAudioTrimmer.trimAudioCalledWith!!.endMs)
+        assertNull(fakeAudioTrimmer.trimAudioCalledWith)
 
         assertEquals(1, fakeSoundRepository.soundsList.size)
         val sound = fakeSoundRepository.soundsList.first()
-        assertEquals(1.5f, sound.duration)
-        assertEquals("WAV", sound.fileFormat)
+        assertEquals(3.0f, sound.duration)
+        assertEquals(1.0f, sound.trimStart)
+        assertEquals(2.5f, sound.trimEnd)
+        assertEquals("M4A", sound.fileFormat)
         assertNotNull(sound.imagePath)
         assertTrue(File(sound.imagePath!!).exists())
         assertEquals("dummy image data", File(sound.imagePath!!).readText())
     }
 
     @Test
-    fun saveRecording_trimFailure_handlesExceptionAndRestoresState() = runTest {
-        viewModel.setPermissionState(true)
-        viewModel.startRecording()
+    fun saveRecording_copyFailure_handlesExceptionAndRestoresState() = runTest {
+        val nonWritableFilesDir = File(testFilesDir, "some_file")
+        nonWritableFilesDir.createNewFile()
+        
+        val viewModelWithFailure = RecordViewModel(
+            audioRecorder = fakeAudioRecorder,
+            addSoundUseCase = addSoundUseCase,
+            audioTrimmer = fakeAudioTrimmer,
+            trimAudioUseCase = trimAudioUseCase,
+            audioPlayer = fakeAudioPlayer,
+            cacheDir = testCacheDir,
+            filesDir = nonWritableFilesDir,
+            ioDispatcher = testDispatcher
+        )
+
+        viewModelWithFailure.setPermissionState(true)
+        viewModelWithFailure.startRecording()
         runCurrent()
 
         val tempFile = fakeAudioRecorder.targetFile
         assertNotNull(tempFile)
         tempFile!!.writeText("dummy audio")
 
-        viewModel.stopRecording()
+        viewModelWithFailure.stopRecording()
         advanceUntilIdle()
-
-        fakeAudioTrimmer.throwException = true
 
         val context = mockk<Context>(relaxed = true)
-        viewModel.saveRecording(context)
+        viewModelWithFailure.saveRecording(context)
         advanceUntilIdle()
 
-        val state = viewModel.state.value
+        val state = viewModelWithFailure.state.value
         assertEquals(RecordingState.FINISHED, state.recordingState)
         assertNotNull(state.errorMessage)
-        assertTrue(state.errorMessage!!.contains("Trimming failed"))
+        assertTrue(state.errorMessage!!.contains("Failed to save recording"))
     }
 
     @Test

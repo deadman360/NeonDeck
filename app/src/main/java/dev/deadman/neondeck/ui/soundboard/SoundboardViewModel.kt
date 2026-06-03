@@ -101,30 +101,9 @@ class SoundboardViewModel(
         viewModelScope.launch {
             try {
                 withContext(ioDispatcher) {
-                    val finalFileName = "trimmed_${UUID.randomUUID()}.wav"
-                    val finalFile = File(context.filesDir, finalFileName)
-
-                    val startMs = (currentStart * 1000).toLong()
-                    val endMs = (currentEnd * 1000).toLong()
-
-                    trimAudioUseCase(
-                        inputPath = sound.filePath,
-                        outputPath = finalFile.absolutePath,
-                        startMs = startMs,
-                        endMs = endMs
-                    )
-
-                    val oldFile = File(sound.filePath)
-                    if (oldFile.exists()) {
-                        oldFile.delete()
-                    }
-
-                    val finalDuration = (endMs - startMs) / 1000f
                     val updatedSound = sound.copy(
-                        filePath = finalFile.absolutePath,
-                        duration = finalDuration,
-                        trimStart = 0f,
-                        trimEnd = finalDuration
+                        trimStart = currentStart,
+                        trimEnd = currentEnd
                     )
                     updateSoundUseCase(updatedSound)
                 }
