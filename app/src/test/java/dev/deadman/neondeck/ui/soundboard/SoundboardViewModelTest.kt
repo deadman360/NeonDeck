@@ -15,8 +15,10 @@ import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -187,11 +189,15 @@ class SoundboardViewModelTest {
     }
     @Test
     fun togglePreview_whenNotPlaying_startsPlayPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
         val sound = Sound(id = 1, title = "Laser", duration = 3.0f, fileFormat = "wav", filePath = "path")
         viewModel.startTrimming(sound)
         
         assertFalse(viewModel.isPreviewPlaying.value)
         viewModel.togglePreview()
+        runCurrent()
         assertTrue(viewModel.isPreviewPlaying.value)
         
         io.mockk.coVerify {
@@ -205,28 +211,36 @@ class SoundboardViewModelTest {
 
     @Test
     fun togglePreview_whenPlaying_stopsPlayPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
         val sound = Sound(id = 1, title = "Laser", duration = 3.0f, fileFormat = "wav", filePath = "path")
         viewModel.startTrimming(sound)
         
         viewModel.togglePreview()
+        runCurrent()
         assertTrue(viewModel.isPreviewPlaying.value)
         
         viewModel.togglePreview()
+        runCurrent()
         assertFalse(viewModel.isPreviewPlaying.value)
         io.mockk.coVerify { fakeAudioPlayer.stop() }
     }
 
     @Test
     fun updateTrim_whenPlaying_restartsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
         val sound = Sound(id = 1, title = "Laser", duration = 3.0f, fileFormat = "wav", filePath = "path")
         viewModel.startTrimming(sound)
         viewModel.togglePreview()
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(viewModel.isPreviewPlaying.value)
         
-        io.mockk.clearMocks(fakeAudioPlayer)
+        io.mockk.clearMocks(fakeAudioPlayer, answers = false)
         viewModel.updateTrim(1.0f, 2.5f)
-        advanceUntilIdle()
+        runCurrent()
         
         io.mockk.coVerify {
             fakeAudioPlayer.playPreview(
@@ -239,26 +253,33 @@ class SoundboardViewModelTest {
 
     @Test
     fun cancelTrimming_stopsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
         val sound = Sound(id = 1, title = "Laser", duration = 3.0f, fileFormat = "wav", filePath = "path")
         viewModel.startTrimming(sound)
         viewModel.togglePreview()
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(viewModel.isPreviewPlaying.value)
         
         viewModel.cancelTrimming()
+        runCurrent()
         assertFalse(viewModel.isPreviewPlaying.value)
         io.mockk.coVerify { fakeAudioPlayer.stop() }
     }
 
     @Test
     fun saveTrim_stopsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
         val soundFile = File(context.filesDir, "original_sound.wav")
         soundFile.writeText("audio content")
         val sound = Sound(id = 1, title = "Laser", duration = 3.0f, fileFormat = "wav", filePath = soundFile.absolutePath)
         
         viewModel.startTrimming(sound)
         viewModel.togglePreview()
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(viewModel.isPreviewPlaying.value)
         
         viewModel.saveTrim(context)
@@ -270,15 +291,19 @@ class SoundboardViewModelTest {
 
     @Test
     fun onCleared_stopsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
         val sound = Sound(id = 1, title = "Laser", duration = 3.0f, fileFormat = "wav", filePath = "path")
         viewModel.startTrimming(sound)
         viewModel.togglePreview()
-        advanceUntilIdle()
+        runCurrent()
         assertTrue(viewModel.isPreviewPlaying.value)
         
         val onClearedReal = viewModel::class.java.getDeclaredMethod("onCleared")
         onClearedReal.isAccessible = true
         onClearedReal.invoke(viewModel)
+        runCurrent()
         
         assertFalse(viewModel.isPreviewPlaying.value)
         io.mockk.coVerify { fakeAudioPlayer.stop() }
