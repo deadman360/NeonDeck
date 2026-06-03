@@ -37,6 +37,7 @@ class AudioPlayerImpl(
 
     private val loadedSounds = mutableMapOf<String, Int>()
     private var soundPoolPlayJob: Job? = null
+    private var mediaPlayerJob: Job? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Main + Job())
 
     private var activeStreamId: Int? = null
@@ -51,10 +52,12 @@ class AudioPlayerImpl(
             return
         }
 
+        val trimEnd = sound.trimEnd
+        val hasLogicalTrim = sound.trimStart > 0f || (trimEnd != null && trimEnd < sound.duration)
         val isLongTrack = sound.duration > 5.0f
         val isLoop = sound.title.contains("Loop", ignoreCase = true)
 
-        if (isLongTrack) {
+        if (isLongTrack || hasLogicalTrim) {
             playMediaPlayer(sound, isLoop)
         } else {
             playSoundPool(sound)
@@ -63,16 +66,35 @@ class AudioPlayerImpl(
 
     private fun playMediaPlayer(sound: Sound, isLoop: Boolean) {
         try {
-            mediaPlayer = MediaPlayer().apply {
+            val player = MediaPlayer().apply {
                 setDataSource(sound.filePath)
-                isLooping = isLoop
                 prepare()
-                val startMs = (sound.trimStart * 1000).toInt()
-                seekTo(startMs)
-                start()
-                setOnCompletionListener {
+            }
+            mediaPlayer = player
+            val startMs = (sound.trimStart * 1000).toInt()
+            player.seekTo(startMs)
+            player.start()
+
+            player.setOnCompletionListener {
+                _playingSoundId.value = null
+                coroutineScope.launch { stop() }
+            }
+
+            mediaPlayerJob?.cancel()
+            mediaPlayerJob = coroutineScope.launch {
+                val delayMs = (sound.displayDuration * 1000).toLong()
+                if (isLoop) {
+                    while (true) {
+                        delay(delayMs)
+                        player.seekTo(startMs)
+                        if (!player.isPlaying) {
+                            player.start()
+                        }
+                    }
+                } else {
+                    delay(delayMs)
                     _playingSoundId.value = null
-                    coroutineScope.launch { stop() }
+                    stop()
                 }
             }
         } catch (e: Exception) {
@@ -152,6 +174,9 @@ class AudioPlayerImpl(
         soundPoolPlayJob?.cancel()
         soundPoolPlayJob = null
 
+        mediaPlayerJob?.cancel()
+        mediaPlayerJob = null
+
         activeStreamId?.let {
             soundPool.stop(it)
             activeStreamId = null
@@ -173,6 +198,7 @@ class AudioPlayerImpl(
 
     override fun release() {
         soundPoolPlayJob?.cancel()
+        mediaPlayerJob?.cancel()
         mediaPlayer?.release()
         mediaPlayer = null
         soundPool.release()
