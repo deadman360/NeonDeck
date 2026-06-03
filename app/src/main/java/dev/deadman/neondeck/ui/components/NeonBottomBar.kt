@@ -64,6 +64,7 @@ fun NeonBottomBar(
     var containerWidth by remember { mutableIntStateOf(0) }
     val latestActiveTab by rememberUpdatedState(activeTab)
     val latestOnTabSelected by rememberUpdatedState(onTabSelected)
+    var visualActiveTab by remember(activeTab) { mutableIntStateOf(activeTab) }
 
     // Outer container animations
     val height by animateDpAsState(
@@ -157,6 +158,7 @@ fun NeonBottomBar(
                         // Long press gesture: expand the menu
                         isExpanded = true
                         var currentTab = latestActiveTab
+                        visualActiveTab = latestActiveTab
 
                         // Continuously track dragging movements to select items (Apple liquid-glass slide select)
                         while (true) {
@@ -186,12 +188,13 @@ fun NeonBottomBar(
 
                                 if (index != currentTab) {
                                     currentTab = index
-                                    latestOnTabSelected(index)
+                                    visualActiveTab = index
                                 }
                                 change.consume()
                             }
                         }
                         isExpanded = false
+                        latestOnTabSelected(currentTab)
                     } else {
                         // Immediate tap gesture: switch active tab based on horizontal position
                         val tapX = upOrCancel.position.x
@@ -207,7 +210,7 @@ fun NeonBottomBar(
     ) {
         items.forEach { item ->
             val index = item.index
-            val isSelected = activeTab == index
+            val isSelected = visualActiveTab == index
             val tint = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
 
             val xOffset = when (index) {
