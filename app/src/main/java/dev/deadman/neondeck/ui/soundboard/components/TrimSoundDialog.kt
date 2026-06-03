@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +52,8 @@ fun TrimSoundDialog(
     trimAmplitudes: List<Float>,
     trimStart: Float,
     trimEnd: Float,
+    isPreviewPlaying: Boolean,
+    onPreviewToggle: () -> Unit,
     onTrimChanged: (Float, Float) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
@@ -148,6 +152,20 @@ fun TrimSoundDialog(
                                     letterSpacing = 1.sp
                                 )
                             )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            IconButton(
+                                onClick = onPreviewToggle,
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                val icon = if (isPreviewPlaying) Icons.Default.Stop else Icons.Default.PlayArrow
+                                val tint = if (isPreviewPlaying) NeonPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = if (isPreviewPlaying) "Stop Preview" else "Play Preview",
+                                    tint = tint,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                             Spacer(modifier = Modifier.weight(1f))
                             Text(
                                 text = String.format(

@@ -188,4 +188,35 @@ class AudioPlayerImplTest {
         
         tempFile.delete()
     }
+
+    @Test
+    fun `playPreview stops current playback and starts preview`() = runTest {
+        mockkConstructor(MediaPlayer::class)
+        every { anyConstructed<MediaPlayer>().setDataSource(any<String>()) } returns Unit
+        every { anyConstructed<MediaPlayer>().prepare() } returns Unit
+        every { anyConstructed<MediaPlayer>().seekTo(any()) } returns Unit
+        every { anyConstructed<MediaPlayer>().start() } returns Unit
+        every { anyConstructed<MediaPlayer>().isPlaying } returns true
+        every { anyConstructed<MediaPlayer>().stop() } returns Unit
+        every { anyConstructed<MediaPlayer>().release() } returns Unit
+
+        val tempFile = File.createTempFile("test_preview", ".mp3")
+        
+        classUnderTest.playPreview(tempFile.absolutePath, 1.0f, 3.0f)
+
+        verify { anyConstructed<MediaPlayer>().setDataSource(tempFile.absolutePath) }
+        verify { anyConstructed<MediaPlayer>().prepare() }
+        verify { anyConstructed<MediaPlayer>().seekTo(1000) }
+        verify { anyConstructed<MediaPlayer>().start() }
+        verify { anyConstructed<MediaPlayer>().release() }
+
+        tempFile.delete()
+    }
+
+    @Test
+    fun `playPreview does nothing for non-existent file`() = runTest {
+        mockkConstructor(MediaPlayer::class)
+        classUnderTest.playPreview("non_existent_file.mp3", 1.0f, 3.0f)
+        verify(exactly = 0) { anyConstructed<MediaPlayer>().start() }
+    }
 }

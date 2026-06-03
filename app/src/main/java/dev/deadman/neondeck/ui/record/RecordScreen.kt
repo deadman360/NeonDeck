@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -92,6 +94,7 @@ fun RecordScreen(
         onSaveClick = { viewModel.saveRecording(context) },
         onImageSelected = { viewModel.updateImageUri(it) },
         onTrimChanged = { start, end -> viewModel.updateTrim(start, end) },
+        onPreviewToggle = { viewModel.togglePreview() },
         modifier = modifier
     )
 }
@@ -105,6 +108,7 @@ fun RecordScreenContent(
     onSaveClick: () -> Unit,
     onImageSelected: (Uri?) -> Unit,
     onTrimChanged: (Float, Float) -> Unit,
+    onPreviewToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val formatTime = remember {
@@ -285,16 +289,58 @@ fun RecordScreenContent(
                     }
                 }
             } else {
-                WaveformTrimmer(
-                    amplitudes = state.decodedAmplitudes,
-                    duration = state.durationSeconds.toFloat(),
-                    trimStart = state.trimStart,
-                    trimEnd = state.trimEnd,
-                    onTrimChanged = onTrimChanged,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(96.dp)
-                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "TRIM RANGE",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = NeonOnSurfaceVariant,
+                                letterSpacing = 1.sp
+                            )
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            onClick = onPreviewToggle,
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            val icon = if (state.isPreviewPlaying) Icons.Default.Stop else Icons.Default.PlayArrow
+                            val tint = if (state.isPreviewPlaying) NeonPrimaryFixed else NeonOnSurfaceVariant
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = if (state.isPreviewPlaying) "Stop Preview" else "Play Preview",
+                                tint = tint,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            text = String.format(
+                                java.util.Locale.getDefault(),
+                                "%.1fs - %.1fs",
+                                state.trimStart,
+                                state.trimEnd
+                            ),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = NeonPrimaryFixed,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    WaveformTrimmer(
+                        amplitudes = state.decodedAmplitudes,
+                        duration = state.durationSeconds.toFloat(),
+                        trimStart = state.trimStart,
+                        trimEnd = state.trimEnd,
+                        onTrimChanged = onTrimChanged,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(96.dp)
+                    )
+                }
             }
         } else {
             val isAnimating = state.recordingState == RecordingState.RECORDING
@@ -465,7 +511,8 @@ fun RecordScreenIdlePreview() {
             onDiscardClick = {},
             onSaveClick = {},
             onImageSelected = {},
-            onTrimChanged = { _, _ -> }
+            onTrimChanged = { _, _ -> },
+            onPreviewToggle = {}
         )
     }
 }

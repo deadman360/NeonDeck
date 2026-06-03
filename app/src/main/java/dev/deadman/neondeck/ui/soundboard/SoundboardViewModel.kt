@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 
 import android.content.Context
 import dev.deadman.neondeck.domain.repository.AudioTrimmer
+import dev.deadman.neondeck.domain.repository.AudioPlayer
+import kotlinx.coroutines.Job
 import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
 import dev.deadman.neondeck.domain.usecase.UpdateSoundUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,11 +32,17 @@ class SoundboardViewModel(
     private val updateSoundUseCase: UpdateSoundUseCase,
     private val trimAudioUseCase: TrimAudioUseCase,
     private val audioTrimmer: AudioTrimmer,
+    private val audioPlayer: AudioPlayer,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _soundBeingTrimmed = MutableStateFlow<Sound?>(null)
     val soundBeingTrimmed: StateFlow<Sound?> = _soundBeingTrimmed
+
+    private val _isPreviewPlaying = MutableStateFlow(false)
+    val isPreviewPlaying: StateFlow<Boolean> = _isPreviewPlaying
+
+    private var previewJob: Job? = null
 
     private val _isDecodingWaveform = MutableStateFlow(false)
     val isDecodingWaveform: StateFlow<Boolean> = _isDecodingWaveform
@@ -70,9 +78,13 @@ class SoundboardViewModel(
     fun updateTrim(start: Float, end: Float) {
         _trimStart.value = start
         _trimEnd.value = end
+        if (_isPreviewPlaying.value) {
+            startPreview()
+        }
     }
 
     fun cancelTrimming() {
+        stopPreview()
         _soundBeingTrimmed.value = null
         _isDecodingWaveform.value = false
         _trimAmplitudes.value = emptyList()
@@ -82,6 +94,7 @@ class SoundboardViewModel(
 
     fun saveTrim(context: Context) {
         val sound = _soundBeingTrimmed.value ?: return
+        stopPreview()
         val currentStart = _trimStart.value
         val currentEnd = _trimEnd.value
 
@@ -156,6 +169,45 @@ class SoundboardViewModel(
         viewModelScope.launch {
             deleteSoundUseCase(sound)
         }
+    }
+
+    fun togglePreview() {
+        if (_isPreviewPlaying.value) {
+            stopPreview()
+        } else {
+            startPreview()
+        }
+    }
+
+    private fun startPreview() {
+        val sound = _soundBeingTrimmed.value ?: return
+        previewJob?.cancel()
+        _isPreviewPlaying.value = true
+        previewJob = viewModelScope.launch {
+            try {
+                audioPlayer.playPreview(
+                    filePath = sound.filePath,
+                    trimStart = _trimStart.value,
+                    trimEnd = _trimEnd.value
+                )
+            } finally {
+                _isPreviewPlaying.value = false
+            }
+        }
+    }
+
+    private fun stopPreview() {
+        previewJob?.cancel()
+        previewJob = null
+        viewModelScope.launch {
+            audioPlayer.stop()
+        }
+        _isPreviewPlaying.value = false
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        stopPreview()
     }
 }
 

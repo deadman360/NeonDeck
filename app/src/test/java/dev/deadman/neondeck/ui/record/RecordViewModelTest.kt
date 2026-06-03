@@ -7,6 +7,7 @@ import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.domain.repository.AudioRecorder
 import dev.deadman.neondeck.domain.repository.AudioTrimmer
 import dev.deadman.neondeck.domain.repository.SoundRepository
+import dev.deadman.neondeck.domain.repository.AudioPlayer
 import dev.deadman.neondeck.domain.usecase.AddSoundUseCase
 import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
 import io.mockk.every
@@ -44,6 +45,7 @@ class RecordViewModelTest {
     private lateinit var fakeAudioTrimmer: FakeAudioTrimmer
     private lateinit var trimAudioUseCase: TrimAudioUseCase
     private lateinit var viewModel: RecordViewModel
+    private lateinit var fakeAudioPlayer: AudioPlayer
 
     private lateinit var testCacheDir: File
     private lateinit var testFilesDir: File
@@ -64,12 +66,14 @@ class RecordViewModelTest {
         addSoundUseCase = AddSoundUseCase(fakeSoundRepository)
         fakeAudioTrimmer = FakeAudioTrimmer()
         trimAudioUseCase = TrimAudioUseCase(fakeAudioTrimmer)
+        fakeAudioPlayer = mockk<AudioPlayer>(relaxed = true)
 
         viewModel = RecordViewModel(
             audioRecorder = fakeAudioRecorder,
             addSoundUseCase = addSoundUseCase,
             audioTrimmer = fakeAudioTrimmer,
             trimAudioUseCase = trimAudioUseCase,
+            audioPlayer = fakeAudioPlayer,
             cacheDir = testCacheDir,
             filesDir = testFilesDir,
             ioDispatcher = testDispatcher
@@ -366,6 +370,123 @@ class RecordViewModelTest {
         assertEquals(RecordingState.FINISHED, state.recordingState)
         assertNotNull(state.errorMessage)
         assertTrue(state.errorMessage!!.contains("Trimming failed"))
+    }
+
+    @Test
+    fun togglePreview_whenNotPlaying_startsPlayPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
+        assertFalse(viewModel.state.value.isPreviewPlaying)
+        viewModel.togglePreview()
+        runCurrent()
+        assertTrue(viewModel.state.value.isPreviewPlaying)
+        
+        io.mockk.coVerify(exactly = 1) {
+            fakeAudioPlayer.playPreview(
+                filePath = any(),
+                trimStart = any(),
+                trimEnd = any()
+            )
+        }
+    }
+
+    @Test
+    fun togglePreview_whenPlaying_stopsPlayPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
+        viewModel.togglePreview()
+        runCurrent()
+        assertTrue(viewModel.state.value.isPreviewPlaying)
+        
+        viewModel.togglePreview()
+        runCurrent()
+        assertFalse(viewModel.state.value.isPreviewPlaying)
+        io.mockk.coVerify(exactly = 1) { fakeAudioPlayer.stop() }
+    }
+
+    @Test
+    fun updateTrim_whenPlaying_restartsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
+        viewModel.togglePreview()
+        runCurrent()
+        assertTrue(viewModel.state.value.isPreviewPlaying)
+        
+        io.mockk.clearMocks(fakeAudioPlayer, answers = false)
+        viewModel.updateTrim(1.0f, 4.0f)
+        runCurrent()
+        
+        io.mockk.coVerify(exactly = 1) {
+            fakeAudioPlayer.playPreview(
+                filePath = any(),
+                trimStart = 1.0f,
+                trimEnd = 4.0f
+            )
+        }
+    }
+
+    @Test
+    fun discardRecording_stopsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
+        viewModel.togglePreview()
+        runCurrent()
+        assertTrue(viewModel.state.value.isPreviewPlaying)
+        
+        viewModel.discardRecording()
+        runCurrent()
+        assertFalse(viewModel.state.value.isPreviewPlaying)
+        io.mockk.coVerify(exactly = 1) { fakeAudioPlayer.stop() }
+    }
+
+    @Test
+    fun saveRecording_stopsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
+        
+        viewModel.setPermissionState(true)
+        viewModel.startRecording()
+        runCurrent()
+        
+        val tempFile = fakeAudioRecorder.targetFile
+        assertNotNull(tempFile)
+        tempFile!!.writeText("audio data stub")
+        
+        viewModel.stopRecording()
+        advanceUntilIdle()
+        
+        viewModel.togglePreview()
+        runCurrent()
+        assertTrue(viewModel.state.value.isPreviewPlaying)
+        
+        val context = mockk<Context>(relaxed = true)
+        viewModel.saveRecording(context)
+        advanceUntilIdle()
+        
+        assertFalse(viewModel.state.value.isPreviewPlaying)
+        io.mockk.coVerify(exactly = 1) { fakeAudioPlayer.stop() }
+    }
+
+    @Test
+    fun onCleared_stopsPreview() = runTest {
+        io.mockk.coEvery { fakeAudioPlayer.playPreview(any(), any(), any()) } coAnswers {
+            delay(10000L)
+        }
+        viewModel.togglePreview()
+        runCurrent()
+        assertTrue(viewModel.state.value.isPreviewPlaying)
+        
+        val onClearedMethod = viewModel::class.java.getDeclaredMethod("onCleared")
+        onClearedMethod.isAccessible = true
+        onClearedMethod.invoke(viewModel)
+        
+        assertFalse(viewModel.state.value.isPreviewPlaying)
+        io.mockk.coVerify(exactly = 1) { fakeAudioPlayer.stop() }
     }
 }
 

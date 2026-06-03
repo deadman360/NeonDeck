@@ -3,6 +3,7 @@ package dev.deadman.neondeck.ui.soundboard.components
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import dev.deadman.neondeck.domain.model.Sound
 import dev.deadman.neondeck.ui.theme.NeonDeckTheme
@@ -45,6 +46,8 @@ class TrimSoundDialogTest {
                     trimAmplitudes = emptyList(),
                     trimStart = 0f,
                     trimEnd = 5f,
+                    isPreviewPlaying = false,
+                    onPreviewToggle = {},
                     onTrimChanged = { _, _ -> },
                     onSave = {},
                     onCancel = {}
@@ -69,6 +72,8 @@ class TrimSoundDialogTest {
                     trimAmplitudes = listOf(0.1f, 0.2f),
                     trimStart = 1f,
                     trimEnd = 4f,
+                    isPreviewPlaying = false,
+                    onPreviewToggle = {},
                     onTrimChanged = { _, _ -> },
                     onSave = { saveClicked = true },
                     onCancel = { cancelClicked = true }
@@ -87,5 +92,53 @@ class TrimSoundDialogTest {
         // Perform Cancel click
         composeTestRule.onNodeWithText("Cancel").performClick()
         assertTrue(cancelClicked)
+    }
+    @Test
+    fun trimSoundDialog_showsPlayPreviewButton_andTriggersToggle() {
+        var previewToggleClicked = false
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                TrimSoundDialog(
+                    sound = sound,
+                    isDecodingWaveform = false,
+                    trimAmplitudes = listOf(0.1f, 0.2f),
+                    trimStart = 1f,
+                    trimEnd = 4f,
+                    isPreviewPlaying = false,
+                    onPreviewToggle = { previewToggleClicked = true },
+                    onTrimChanged = { _, _ -> },
+                    onSave = {},
+                    onCancel = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("TRIM RANGE").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Play Preview").performClick()
+        assertTrue(previewToggleClicked)
+    }
+
+    @Test
+    fun trimSoundDialog_whenPreviewPlaying_showsStopPreviewButton() {
+        var previewToggleClicked = false
+        composeTestRule.setContent {
+            NeonDeckTheme {
+                TrimSoundDialog(
+                    sound = sound,
+                    isDecodingWaveform = false,
+                    trimAmplitudes = listOf(0.1f, 0.2f),
+                    trimStart = 1f,
+                    trimEnd = 4f,
+                    isPreviewPlaying = true,
+                    onPreviewToggle = { previewToggleClicked = true },
+                    onTrimChanged = { _, _ -> },
+                    onSave = {},
+                    onCancel = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Stop Preview").performClick()
+        assertTrue(previewToggleClicked)
     }
 }

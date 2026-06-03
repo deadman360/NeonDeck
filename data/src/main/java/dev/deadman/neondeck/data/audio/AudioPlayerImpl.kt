@@ -114,6 +114,40 @@ class AudioPlayerImpl(
         }
     }
 
+    override suspend fun playPreview(filePath: String, trimStart: Float, trimEnd: Float) {
+        stop()
+
+        val file = File(filePath)
+        if (!file.exists()) return
+
+        val player = MediaPlayer().apply {
+            setDataSource(filePath)
+            prepare()
+            val startMs = (trimStart * 1000).toInt()
+            seekTo(startMs)
+            start()
+        }
+        mediaPlayer = player
+
+        try {
+            val durationMs = ((trimEnd - trimStart) * 1000).toLong()
+            if (durationMs > 0) {
+                delay(durationMs)
+            }
+        } finally {
+            if (mediaPlayer === player) {
+                stop()
+            } else {
+                try {
+                    if (player.isPlaying) {
+                        player.stop()
+                    }
+                } catch (e: Exception) {}
+                player.release()
+            }
+        }
+    }
+
     override suspend fun stop() {
         soundPoolPlayJob?.cancel()
         soundPoolPlayJob = null

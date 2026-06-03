@@ -7,6 +7,7 @@ import dev.deadman.neondeck.domain.repository.AudioRecorder
 import android.content.Context
 import android.net.Uri
 import dev.deadman.neondeck.domain.repository.AudioTrimmer
+import dev.deadman.neondeck.domain.repository.AudioPlayer
 import dev.deadman.neondeck.domain.usecase.AddSoundUseCase
 import dev.deadman.neondeck.domain.usecase.TrimAudioUseCase
 import kotlinx.coroutines.CoroutineDispatcher
@@ -34,7 +35,8 @@ data class RecordUiState(
     val trimEnd: Float = 0f,
     val isProcessingWaveform: Boolean = false,
     val decodedAmplitudes: List<Float> = emptyList(),
-    val imageUri: Uri? = null
+    val imageUri: Uri? = null,
+    val isPreviewPlaying: Boolean = false
 )
 
 class RecordViewModel(
@@ -42,6 +44,7 @@ class RecordViewModel(
     private val addSoundUseCase: AddSoundUseCase,
     private val audioTrimmer: AudioTrimmer,
     private val trimAudioUseCase: TrimAudioUseCase,
+    private val audioPlayer: AudioPlayer,
     private val cacheDir: File,
     private val filesDir: File,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
@@ -52,6 +55,7 @@ class RecordViewModel(
 
     private var timerJob: Job? = null
     private var amplitudeJob: Job? = null
+    private var previewJob: Job? = null
     private val tempFile: File by lazy { File(cacheDir, "temp_recording.m4a") }
 
     fun setPermissionState(granted: Boolean) {
@@ -129,6 +133,9 @@ class RecordViewModel(
 
     fun updateTrim(start: Float, end: Float) {
         _state.update { it.copy(trimStart = start, trimEnd = end) }
+        if (_state.value.isPreviewPlaying) {
+            startPreview()
+        }
     }
 
     fun updateImageUri(uri: Uri?) {
@@ -136,6 +143,7 @@ class RecordViewModel(
     }
 
     fun discardRecording() {
+        stopPreview()
         viewModelScope.launch {
             withContext(ioDispatcher) {
                 if (tempFile.exists()) {
@@ -153,6 +161,7 @@ class RecordViewModel(
     fun saveRecording(context: Context) {
         val currentState = _state.value
         if (currentState.recordingState != RecordingState.FINISHED) return
+        stopPreview()
 
         viewModelScope.launch {
             _state.update { it.copy(recordingState = RecordingState.IDLE) }
@@ -252,9 +261,43 @@ class RecordViewModel(
         amplitudeJob = null
     }
 
+    fun togglePreview() {
+        if (_state.value.isPreviewPlaying) {
+            stopPreview()
+        } else {
+            startPreview()
+        }
+    }
+
+    private fun startPreview() {
+        previewJob?.cancel()
+        _state.update { it.copy(isPreviewPlaying = true) }
+        previewJob = viewModelScope.launch {
+            try {
+                audioPlayer.playPreview(
+                    filePath = tempFile.absolutePath,
+                    trimStart = _state.value.trimStart,
+                    trimEnd = _state.value.trimEnd
+                )
+            } finally {
+                _state.update { it.copy(isPreviewPlaying = false) }
+            }
+        }
+    }
+
+    private fun stopPreview() {
+        previewJob?.cancel()
+        previewJob = null
+        viewModelScope.launch {
+            audioPlayer.stop()
+        }
+        _state.update { it.copy(isPreviewPlaying = false) }
+    }
+
     override fun onCleared() {
         super.onCleared()
         audioRecorder.stop()
+        stopPreview()
         stopTimer()
         stopObservingAmplitudes()
     }

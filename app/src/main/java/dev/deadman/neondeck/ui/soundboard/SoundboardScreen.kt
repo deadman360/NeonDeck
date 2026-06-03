@@ -98,6 +98,7 @@ fun SoundboardScreen(
     val trimAmplitudes by viewModel.trimAmplitudes.collectAsState()
     val trimStart by viewModel.trimStart.collectAsState()
     val trimEnd by viewModel.trimEnd.collectAsState()
+    val isPreviewPlaying by viewModel.isPreviewPlaying.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val focusManager = LocalFocusManager.current
@@ -254,6 +255,8 @@ fun SoundboardScreen(
             trimAmplitudes = trimAmplitudes,
             trimStart = trimStart,
             trimEnd = trimEnd,
+            isPreviewPlaying = isPreviewPlaying,
+            onPreviewToggle = { viewModel.togglePreview() },
             onTrimChanged = { start, end -> viewModel.updateTrim(start, end) },
             onSave = { viewModel.saveTrim(context) },
             onCancel = { viewModel.cancelTrimming() }
