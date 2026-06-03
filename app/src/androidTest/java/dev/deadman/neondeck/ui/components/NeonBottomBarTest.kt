@@ -134,7 +134,7 @@ class NeonBottomBarTest {
         }
 
         composeTestRule.waitForIdle()
-        assertEquals(listOf(2, 1, 0), selectedTabs)
+        assertEquals(listOf(0), selectedTabs)
     }
 
     @Test
@@ -169,8 +169,8 @@ class NeonBottomBarTest {
         }
         composeTestRule.waitForIdle()
         
-        // Assert that the active tab became 2
-        assertEquals(2, activeTab)
+        // Assert that the active tab has NOT updated yet because finger is still down
+        assertEquals(0, activeTab)
 
         // Release finger
         composeTestRule.onNodeWithTag("NeonBottomBar").performTouchInput {
@@ -179,6 +179,9 @@ class NeonBottomBarTest {
 
         composeTestRule.mainClock.advanceTimeBy(500)
         composeTestRule.waitForIdle()
+
+        // Assert that the active tab updates to 2 after release
+        assertEquals(2, activeTab)
 
         // Assert it collapsed back to resting state and labels are gone
         composeTestRule.onNodeWithText("Library").assertDoesNotExist()
